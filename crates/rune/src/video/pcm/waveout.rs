@@ -10,7 +10,7 @@ use windows_sys::Win32::Media::Audio::{
     WAVERR_STILLPLAYING, waveOutClose, waveOutGetErrorTextW, waveOutOpen,
     waveOutPrepareHeader, waveOutReset, waveOutUnprepareHeader, waveOutWrite,
 };
-use windows_sys::Win32::System::Threading::{CreateEventW, WaitForSingleObject};
+use windows_sys::Win32::System::Threading::{CreateEventW, ResetEvent, WaitForSingleObject};
 
 const BUFFER_COUNT: usize = 3;
 const HEADER_SIZE: u32 = std::mem::size_of::<WAVEHDR>() as u32;
@@ -48,7 +48,7 @@ impl Device {
             wBitsPerSample: 16,
             cbSize: 0,
         };
-        let event = unsafe { CreateEventW(null(), 0, 0, null()) };
+        let event = unsafe { CreateEventW(null(), 1, 0, null()) };
         if event.is_null() {
             return Err(format!("audio output: {}", std::io::Error::last_os_error()));
         }
@@ -64,10 +64,14 @@ impl Device {
     pub(super) fn write(&mut self, samples: &[i16]) -> Result<usize, String> {
         self.reclaim()?;
         while self.pending.len() == BUFFER_COUNT {
-            if unsafe { WaitForSingleObject(self.event, 3000) } != WAIT_OBJECT_0 {
+            if unsafe { ResetEvent(self.event) } == 0 {
+                return Err(format!("audio output: {}", std::io::Error::last_os_error()));
+            }
+            // Reset before rechecking so a completion between the check and the wait wakes us.
+            self.reclaim()?;
+            if self.pending.len() == BUFFER_COUNT && unsafe { WaitForSingleObject(self.event, 3000) } != WAIT_OBJECT_0 {
                 return Err("audio output stopped responding".into());
             }
-            self.reclaim()?;
         }
         let mut buffer = self.free.pop().unwrap_or_default();
         buffer.samples.clear();
