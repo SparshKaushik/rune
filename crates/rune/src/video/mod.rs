@@ -23,25 +23,25 @@
 //! on the thread that made it, from the first frame or edit after `play`: pausing, seeking,
 //! rate, looping and the end (which wakes the app's waker) all as in a window, silently.
 //!
-//! On Linux, with the default `linux-audio` feature, audio decodes in Rust and plays through
-//! ALSA (see `linux.rs`). Video there, and anything on other platforms, reports
+//! With the default audio features on Linux and Windows, audio decodes in Rust and plays
+//! through ALSA or WinMM. Video on those platforms, and media on unsupported platforms, reports
 //! [`PlayerState::Failed`] and draws a neutral placeholder.
 
-#[cfg(any(all(target_os = "macos", feature = "ogg-audio"), all(target_os = "linux", feature = "linux-audio")))]
+#[cfg(any(all(target_os = "macos", feature = "ogg-audio"), all(target_os = "linux", feature = "linux-audio"), all(target_os = "windows", feature = "windows-audio")))]
 mod foreign;
-#[cfg(all(target_os = "linux", feature = "linux-audio"))]
-mod linux;
-#[cfg(all(target_os = "linux", feature = "linux-audio"))]
-use linux as backend;
+#[cfg(any(all(target_os = "linux", feature = "linux-audio"), all(target_os = "windows", feature = "windows-audio")))]
+mod pcm;
+#[cfg(any(all(target_os = "linux", feature = "linux-audio"), all(target_os = "windows", feature = "windows-audio")))]
+use pcm as backend;
 #[cfg(target_os = "macos")]
 mod macos;
 #[cfg(target_os = "macos")]
 use macos as backend;
 #[cfg(all(test, target_os = "macos"))]
 pub(crate) use macos::test_frames;
-#[cfg(not(any(target_os = "macos", all(target_os = "linux", feature = "linux-audio"))))]
+#[cfg(not(any(target_os = "macos", all(target_os = "linux", feature = "linux-audio"), all(target_os = "windows", feature = "windows-audio"))))]
 mod unsupported;
-#[cfg(not(any(target_os = "macos", all(target_os = "linux", feature = "linux-audio"))))]
+#[cfg(not(any(target_os = "macos", all(target_os = "linux", feature = "linux-audio"), all(target_os = "windows", feature = "windows-audio"))))]
 use unsupported as backend;
 
 use crate::native_surface::{ByteFrame, ColorInfo, Format, NativeSurface};
