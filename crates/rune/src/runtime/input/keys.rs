@@ -35,7 +35,7 @@ impl<S: 'static> Runtime<S> {
                     let edit = &self.focused_input()?.edit;
                     let (start, end) = edit.range();
                     let (byte, _) = edit.display_selection_range(start, end);
-                    Some(start == end && crate::text::move_line(layout, byte, ev.key == crate::Key::Down).is_none())
+                    Some(start == end && crate::text::at_visual_line_edge(layout, byte, ev.key == crate::Key::Down))
                 });
             }
             if Tx::took(f(states!(self), ev, one), one) { return true; }

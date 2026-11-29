@@ -200,6 +200,17 @@ pub(crate) fn line_edge(layout: &Layout<Ink>, byte: usize, end: bool) -> usize {
     }
 }
 
+/// Whether the caret is on the first or last laid-out line.
+pub(crate) fn at_visual_line_edge(layout: &Layout<Ink>, byte: usize, down: bool) -> bool {
+    use parley::{editing::Cursor, layout::Affinity};
+    let Some(last) = layout.len().checked_sub(1) else { return true };
+    let cursor = Cursor::from_byte_index(layout, byte, Affinity::Downstream);
+    let bounds = cursor_geometry(&cursor, layout, 0.0);
+    let y = ((bounds.y0 + bounds.y1) * 0.5) as f32;
+    let line = line_for_offset(layout, y).map_or(last, |(index, _)| index);
+    line == if down { last } else { 0 }
+}
+
 /// Byte index on the previous (`!down`) or next (`down`) visual line at `byte`'s x coordinate,
 /// or `None` when already on the last line moving down.
 pub(crate) fn move_line(layout: &Layout<Ink>, byte: usize, down: bool) -> Option<usize> {
