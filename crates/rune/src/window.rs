@@ -773,7 +773,8 @@ impl<S: 'static> Host<S> {
             }
         }
         let chrome = self.chrome;
-        if crate::tooling::takes_caption(chrome, self.options.borderless) {
+        let caption = crate::tooling::takes_caption(chrome, self.options.borderless);
+        if caption {
             attrs = attrs.with_decorations(false);
             #[cfg(target_os = "windows")]
             { attrs = winit::platform::windows::WindowAttributesExtWindows::with_undecorated_shadow(attrs, true); }
@@ -942,7 +943,7 @@ impl<S: 'static> Host<S> {
         #[cfg(target_os = "windows")]
         cloak.extend(Instant::now() + win::READY_FALLBACK);
         #[cfg(target_os = "windows")]
-        let native = Native { cloak };
+        let native = Native { cloak, caption: caption.then(|| crate::platform::win32::Caption::new(&window)).flatten() };
         #[cfg(not(any(target_os = "macos", target_os = "windows")))]
         let native = Native::default();
         self.win = Some(Win {

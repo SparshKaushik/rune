@@ -406,6 +406,7 @@ pub(super) fn same_root_el(el: &El, built: &crate::memo::Built) -> bool {
         input,
         window_drag,
         window_resize,
+        window_maximize,
         ime_cursor,
         scale,
         time_scale,
@@ -460,6 +461,7 @@ pub(super) fn same_root_el(el: &El, built: &crate::memo::Built) -> bool {
         && input.is_none()
         && el.window_drag == *window_drag
         && el.window_resize == *window_resize
+        && el.window_maximize == *window_maximize
         && el.ime_cursor == *ime_cursor
         && el.scale == *scale
         && el.time_scale == *time_scale

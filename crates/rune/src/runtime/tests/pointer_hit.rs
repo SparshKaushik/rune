@@ -411,3 +411,18 @@ fn hover_change_spans_descendants_and_holds_through_a_press() {
     rt.frame(0.0);
     assert_eq!(rt.state.0, [true, false, true, false]);
 }
+
+#[test]
+fn the_maximize_button_reports_where_it_draws_until_it_goes() {
+    fn view(shown: &bool, _: &mut Cx<bool>) -> El {
+        el().size(200.0, 40.0).window_drag()
+            .children(shown.then(|| el().size(46.0, 40.0).pin(None, Some(0.0), Some(0.0), None).window_maximize().on_press(|_: &mut bool| {})))
+    }
+    let mut rt = Runtime::new(true, view, (200.0, 100.0), Env { system_dark: true, scale: 2.0 });
+    rt.frame(0.0);
+    assert_eq!(rt.maximize_button(), Some([154.0, 0.0, 200.0, 40.0]), "window points, whatever the scale");
+    rt.state = false;
+    rt.invalidate();
+    rt.frame(0.0);
+    assert_eq!(rt.maximize_button(), None);
+}

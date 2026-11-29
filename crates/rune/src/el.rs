@@ -505,6 +505,8 @@ pub struct El {
     pub(crate) window_drag: bool,
     /// `El::window_resize`.
     pub(crate) window_resize: Option<crate::ResizeEdge>,
+    /// `El::window_maximize`.
+    pub(crate) window_maximize: bool,
     /// `El::ime_cursor`.
     pub(crate) ime_cursor: bool,
     pub(crate) scale: f32,
@@ -572,6 +574,7 @@ fn base(dir: FlexDirection) -> El {
         input: None,
         window_drag: false,
         window_resize: None,
+        window_maximize: false,
         ime_cursor: false,
         scale: 1.0,
         time_scale: 1.0,

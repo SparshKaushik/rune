@@ -284,6 +284,8 @@ impl<S: 'static> Host<S> {
         #[cfg(not(target_os = "macos"))]
         gpu.queue.present(frame);
         crate::render::gpu_events::presented();
+        #[cfg(target_os = "windows")]
+        if let Some(caption) = &l.native.caption { caption.set_maximize_button(rt.maximize_button(), rt.env.scale); }
         #[cfg(target_os = "macos")]
         if let Some(shadow) = &l.native.shadow { shadow.presented(); }
         // The frame landed with this present; later ones needn't wait for a transaction.

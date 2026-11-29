@@ -218,6 +218,9 @@ impl<S: 'static> Runtime<S> {
             let rect = if n.parent.is_some() { cr } else { rect_pt };
             if !self.push_link_hits(i, rect_pt, rect) { self.hits.push((self.nodes[i].id, rect)); }
             let n = &self.nodes[i];
+            if n.window_maximize && rect[2] > rect[0] && rect[3] > rect[1] {
+                self.maximize_hit = Some(self.hit_screen_rect(n.id, rect));
+            }
             if n.vis.hit && effective_opacity > 0.0 && rect[2] > rect[0] && rect[3] > rect[1] {
                 self.overlay_hits.push(self.hit_screen_rect(n.id, rect));
             }

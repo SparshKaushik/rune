@@ -385,6 +385,7 @@ fn flatten_owned(
         input,
         window_drag,
         window_resize,
+        window_maximize,
         ime_cursor,
         scale: static_scale,
         time_scale,
@@ -492,6 +493,7 @@ fn flatten_owned(
         selection_group,
         window_drag,
         window_resize,
+        window_maximize,
         ime_cursor,
         moved_stub: false,
     });
@@ -702,6 +704,7 @@ fn flatten_ref(
         selection_group: el.selection_group,
         window_drag: el.window_drag,
         window_resize: el.window_resize,
+        window_maximize: el.window_maximize,
         ime_cursor: el.ime_cursor,
         moved_stub: false,
     });

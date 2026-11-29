@@ -444,6 +444,8 @@ pub struct Runtime<S: 'static> {
     pub(crate) native_materials: bool,
     hits: Vec<(NodeId, [f32; 4])>,
     overlay_hits: Vec<[f32; 4]>,
+    /// The `.window_maximize()` button's window rect in points, as last drawn.
+    maximize_hit: Option<[f32; 4]>,
     glyph_scratch: Vec<GlyphQuad>,
     deco_scratch: Vec<PaintedDeco>,
     inh_scratch: Vec<Inh>,
@@ -857,6 +859,7 @@ impl<S: 'static> Runtime<S> {
             native_materials: false,
             hits: Vec::new(),
             overlay_hits: Vec::new(),
+            maximize_hit: None,
             glyph_scratch: Vec::new(),
             deco_scratch: Vec::new(),
             inh_scratch: Vec::new(),

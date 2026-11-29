@@ -131,6 +131,7 @@ pub(crate) struct Node {
     pub(super) selection_group: bool,
     pub(super) window_drag: bool,
     pub(super) window_resize: Option<ResizeEdge>,
+    pub(super) window_maximize: bool,
     pub(super) ime_cursor: bool,
     /// Placeholder left in `self.nodes` after `try_reuse_memo` moves a node into the new pass.
     pub(super) moved_stub: bool,
@@ -195,6 +196,7 @@ impl Node {
             selection_group: false,
             window_drag: false,
             window_resize: None,
+            window_maximize: false,
             ime_cursor: false,
             moved_stub: true,
         }

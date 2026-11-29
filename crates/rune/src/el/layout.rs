@@ -285,6 +285,13 @@ impl El {
         self.window_resize = Some(edge);
         self
     }
+    /// Marks the app's own maximize button in a [`Chrome::caption`](crate::Chrome::caption)
+    /// window. On Windows the system then treats it as the caption's maximize button, so
+    /// hovering it opens Windows 11's snap layouts. Put it on the button that has the press.
+    pub fn window_maximize(mut self) -> Self {
+        self.window_maximize = true;
+        self
+    }
     /// The caret of an editor the app draws itself rather than with `text_input`: while this
     /// element is drawn and no text field has focus, the window turns its input method on (dead
     /// keys, CJK, the emoji picker, dictation), places the candidate window at this element's

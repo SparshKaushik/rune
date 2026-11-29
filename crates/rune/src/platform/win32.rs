@@ -13,10 +13,12 @@ use windows_sys::Win32::UI::WindowsAndMessaging::{
     WS_EX_TRANSPARENT,
 };
 
+mod caption;
 mod cloak;
 mod dpi_drag;
 mod pointer;
 
+pub(crate) use caption::Caption;
 pub(crate) use cloak::Cloak;
 pub(crate) use dpi_drag::follow_suggested_rect;
 

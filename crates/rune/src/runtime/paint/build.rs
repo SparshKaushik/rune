@@ -34,6 +34,7 @@ impl<S: 'static> Runtime<S> {
         let mut video_signature = 0u64;
         self.loop_wake = None;
         self.overlay_hits.clear();
+        self.maximize_hit = None;
         let n_nodes = self.nodes.len();
         self.inh_scratch.clear();
         self.turn_scratch.clear();

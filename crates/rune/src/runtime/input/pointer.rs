@@ -342,6 +342,10 @@ impl<S: 'static> Runtime<S> {
     /// Native overlay regions from the most recent frame, in logical window points (x0,y0,x1,y1).
     pub fn hit_regions(&self) -> &[[f32; 4]] { &self.overlay_hits }
 
+    /// The `.window_maximize()` button as last drawn: `[left, top, right, bottom]` in window
+    /// points, or None when no such button is on screen.
+    pub fn maximize_button(&self) -> Option<[f32; 4]> { self.maximize_hit }
+
     /// The pointer shape the shell should show: the pressed element's while a gesture holds
     /// the pointer, else the one under it in the current frame (the held hover while moving
     /// layout holds it), from the nearest ancestor that sets one. The arrow while the pointer is outside the window.
