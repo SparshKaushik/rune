@@ -221,7 +221,7 @@ fn same_visual_cold(a: &crate::el::VisualCold, b: &crate::el::VisualCold) -> boo
 pub(super) fn same_visual(a: &Visual, b: &Visual) -> bool {
     let Visual {
         fill, border, hover, press, radius, offset, border_width, opacity, paint_alpha, blur,
-        rotate, mark, hit, continuous_corners, blend, hover_group, cache, raise,
+        rotate, mark, hit, continuous_corners, blend, hover_group, hover_focus_group, cache, raise,
         no_pixel_snap, ride_trailing, cold,
     } = b;
     a.fill == *fill && a.border == *border && a.hover == *hover && a.press == *press
@@ -229,7 +229,7 @@ pub(super) fn same_visual(a: &Visual, b: &Visual) -> bool {
         && a.opacity == *opacity && a.paint_alpha == *paint_alpha && a.blur == *blur
         && a.rotate == *rotate && a.mark == *mark && a.hit == *hit
         && a.continuous_corners == *continuous_corners && a.blend == *blend
-        && a.hover_group == *hover_group && a.cache == *cache && a.raise == *raise
+        && a.hover_group == *hover_group && a.hover_focus_group == *hover_focus_group && a.cache == *cache && a.raise == *raise
         && a.no_pixel_snap == *no_pixel_snap && a.ride_trailing == *ride_trailing
         && (crate::cold::Cold::ptr_eq(&a.cold, cold) || same_visual_cold(&a.cold, cold))
 }
@@ -279,6 +279,7 @@ fn same_handlers(
     let crate::el::Handlers {
         on_paste,
         on_window_focus,
+        on_focus_change,
         modal,
         on_press,
         on_double_press,
@@ -317,6 +318,7 @@ fn same_handlers(
             _ => false,
         }
         && opt_rc_eq(&a.on_window_focus, on_window_focus)
+        && opt_rc_eq(&a.on_focus_change, on_focus_change)
         && opt_rc_eq(&a.on_press, on_press)
         && opt_rc_eq(&a.on_double_press, on_double_press)
         && opt_rc_eq(&a.on_secondary_press, on_secondary_press)

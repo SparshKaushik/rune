@@ -185,6 +185,15 @@ impl<S: 'static> Runtime<S> {
         for (p, input) in &mut self.virtual_inputs {
             changed |= sync_input_focus(input, states!(self), path.as_deref() == Some(p.as_str()));
         }
+        if self.focused != path {
+            for (candidate, focused) in [(self.focused.as_ref(), false), (path.as_ref(), true)] {
+                if let Some(candidate) = candidate
+                    && self.node(candidate).is_some_and(|node| node.handlers.on_focus_change.is_some())
+                {
+                    self.queue.push(Action::FocusChange(candidate.clone(), focused));
+                }
+            }
+        }
         self.focused = path;
         if self.focused.is_some() {
             self.last_focused = self.focused.clone();

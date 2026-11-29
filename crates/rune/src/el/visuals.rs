@@ -362,6 +362,13 @@ impl El {
         self.set_clip([left, top, right, bottom].map(|w| -w.max(0.0)));
         self
     }
+    /// Activate descendants' group styles on hover or keyboard focus inside this element.
+    pub fn hover_focus_group(mut self) -> Self {
+        self.vis.hover_group = true;
+        self.vis.hover_focus_group = true;
+        self
+    }
+
     /// Track hover for descendants' `group_*` styles (see [`Visual::hover_group`]).
     pub fn hover_group(mut self) -> Self {
         self.vis.hover_group = true;

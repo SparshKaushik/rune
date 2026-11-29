@@ -4,6 +4,10 @@
 use crate::Tx;
 
 impl Tx {
+    /// For the focused input's Up or Down handler, whether a collapsed caret is already on
+    /// the first or last rendered line in the direction of travel.
+    pub fn input_at_visual_edge(&self) -> Option<bool> { self.input_at_visual_edge }
+
     /// Whether the key a key handler is seeing is the OS auto-repeat of a held key: true for
     /// each repeat, false for the first press and outside key handlers. One-shot actions
     /// (start recording on Enter, say) can return early on a repeat; arrows and Tab usually

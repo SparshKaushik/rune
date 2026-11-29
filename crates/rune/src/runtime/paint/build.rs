@@ -71,7 +71,9 @@ impl<S: 'static> Runtime<S> {
             let i = self.layer_paint_order.get(index).copied().unwrap_or(index);
             let n = &self.nodes[i];
             let inherited_group = n.parent.map_or(0.0, |p| self.inh_scratch[p].group);
-            self.inh_scratch[i].group = if n.vis.hover.a > 0.0 || n.vis.hover_group {
+            self.inh_scratch[i].group = if self.keyboard_focus && n.vis.hover_focus_group && self.focused.as_deref().is_some_and(|path| path == n.path || path.strip_prefix(n.path.as_str()).is_some_and(|tail| tail.starts_with('/'))) {
+                1.0
+            } else if n.vis.hover.a > 0.0 || n.vis.hover_group {
                 self.scene.get(n.id, P_HOVER).unwrap_or(0.0).clamp(0.0, 1.0)
             } else { inherited_group };
             let Some(parent) = n.parent.filter(|&p| self.nodes[p].vis.blend == crate::render::Blend::PlusLighter) else { continue };
@@ -245,7 +247,9 @@ impl<S: 'static> Runtime<S> {
             let mut own = p.opacity;
             own *= self.group_factor(n, pinh.group);
             let base_opacity = (own * pinh.opacity).clamp(0.0, 1.0);
-            let group = if n.vis.hover.a > 0.0 || n.vis.hover_group {
+            let group = if self.keyboard_focus && n.vis.hover_focus_group && self.focused.as_deref().is_some_and(|path| path == n.path || path.strip_prefix(n.path.as_str()).is_some_and(|tail| tail.starts_with('/'))) {
+                1.0
+            } else if n.vis.hover.a > 0.0 || n.vis.hover_group {
                 self.scene.get(n.id, P_HOVER).unwrap_or(0.0).clamp(0.0, 1.0)
             } else {
                 pinh.group

@@ -170,7 +170,7 @@ impl<S: 'static> Runtime<S> {
             dy: 0.0,
             data: 0.0,
             clicks: u32::from(clicks),
-            cancelled: false,
+            cancelled: false, window_start: [x, y],
         };
         self.capture = Some((path, d));
         self.capture_button = crate::PointerButton::Primary;

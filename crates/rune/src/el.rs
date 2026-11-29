@@ -78,9 +78,15 @@ pub struct Drag {
     /// view selects by words on 2 and lines on 3, and extends by them as the drag moves.
     pub clicks: u32,
     pub(crate) cancelled: bool,
+    pub(crate) window_start: [f32; 2],
 }
 
 impl Drag {
+    /// Pointer position in the window, in layout points.
+    pub fn window_position(&self) -> [f32; 2] {
+        [self.window_start[0] + self.dx, self.window_start[1] + self.dy]
+    }
+
     /// On `Phase::Up`: the gesture ended without a drop (Escape, the window lost focus, or the
     /// pointer was taken away). Put back whatever the drag moved.
     pub fn cancelled(&self) -> bool {
@@ -985,6 +991,12 @@ impl El {
     pub fn video(self, video: &crate::Player, fit: crate::SurfaceFit) -> Self {
         self.native_surface(video.surface(), fit)
     }
+    /// Observe when this element gains or loses input focus.
+    pub fn on_focus_change<S: 'static>(mut self, f: impl Fn(&mut S, bool, &mut Tx) + 'static) -> Self {
+        self.handlers.on_focus_change = Some(Rc::new(move |s, focused, tx| f(downcast::<S>(s), focused, tx)));
+        self
+    }
+
     /// Opt into keyboard and pointer focus. Disabled controls must set this false.
     pub fn focusable(mut self, enabled: bool) -> Self {
         self.focus.enabled = enabled;

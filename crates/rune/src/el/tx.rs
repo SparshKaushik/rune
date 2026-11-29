@@ -24,6 +24,7 @@ pub struct Tx {
     pub(crate) physical_key: Option<crate::PhysicalKeyCode>,
     pub(crate) key_base: Option<char>,
     pub(crate) focused: Option<String>,
+    pub(crate) input_at_visual_edge: Option<bool>,
     /// `Tx::focused_role`.
     pub(crate) focused_role: Option<&'static str>,
     /// `Tx::focused_editable`.

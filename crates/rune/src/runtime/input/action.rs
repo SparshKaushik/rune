@@ -5,6 +5,7 @@ use crate::time::Instant;
 
 pub(super) enum Action {
     WindowFocus(bool),
+    FocusChange(String, bool),
     Physical(crate::PhysicalInput, Option<physical_dispatch::Fallback>),
     FocusControl(String),
     /// The pointer entered a `focus_highlight` row (`Some`) or left every such row.
@@ -49,7 +50,7 @@ pub(super) enum Action {
     /// A `Tx::read_clipboard` callback's id and what the clipboard held.
     ClipboardRead(u64, crate::ClipboardContent),
     /// A `Tx::open_file` or `Tx::save_file` callback's id and the dialog's answer.
-    FileDialog(u64, crate::file_dialog::FileDialogResult),
+    FileDialog(u64, crate::file_dialog::FileDialogsResult),
     Focus(String, f32, f32),
     Blur,
     /// What assistive technology asked of an element (`a11y/actions.rs`).
@@ -306,6 +307,11 @@ impl<S: 'static> Runtime<S> {
                 let ran = self.dispatch_physical(event, fallback, tx);
                 let live_only = std::mem::take(&mut tx.live_only);
                 return if ran && live_only { self.skip_view("a key handler") } else { ran };
+            }
+            Action::FocusChange(path, focused) => {
+                let Some(f) = self.node(&path).and_then(|n| n.handlers.on_focus_change.clone()) else { return false };
+                f(states!(self), focused, &mut one);
+                true
             }
             Action::FocusControl(path) => {
                 self.set_focus(Some(path), false);

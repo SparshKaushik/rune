@@ -243,7 +243,7 @@ impl<S: 'static> Runtime<S> {
             dy: 0.0,
             data: 0.0,
             clicks,
-            cancelled: false,
+            cancelled: false, window_start: [x, y],
         };
         let path = n.path.clone();
         self.drag_out_armed = self.drags_out(n);

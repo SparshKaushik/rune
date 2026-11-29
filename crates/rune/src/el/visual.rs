@@ -150,6 +150,7 @@ pub struct Visual {
     /// Tracks hover for its descendants' `group_*` styles even without a hover colour. Any
     /// element with a hover colour is a group too.
     pub hover_group: bool,
+    pub hover_focus_group: bool,
     /// Rasterize this subtree once into an offscreen texture when settled (`El::cache`).
     pub(crate) cache: bool,
     /// `El::raise`: paints and takes input above the rest of the window.
@@ -195,6 +196,7 @@ impl Default for Visual {
             continuous_corners: false,
             blend: crate::render::Blend::SourceOver,
             hover_group: false,
+            hover_focus_group: false,
             cache: false,
             raise: false,
             no_pixel_snap: false,
