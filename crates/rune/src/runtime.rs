@@ -132,6 +132,8 @@ pub(crate) mod selectable;
 mod input_click;
 #[path = "runtime/input/help.rs"]
 mod help;
+#[path = "runtime/input/spell.rs"]
+mod spell_check;
 #[path = "runtime/scroll/edge.rs"]
 mod scroll_edge;
 #[path = "runtime/scroll/x.rs"]
@@ -644,6 +646,8 @@ pub struct Runtime<S: 'static> {
     held_mods: crate::Mods,
     /// `El::help` tooltips.
     help: help::HelpState,
+    /// `El::spellcheck`: checked paragraphs and the focused field as last seen.
+    spelling: crate::spell::Spelling,
     /// The shell cancels native composition before enabling the new text focus.
     pub(crate) ime_reset: bool,
     /// Text the focused field asked to copy (the shell writes it to the clipboard).
@@ -977,6 +981,7 @@ impl<S: 'static> Runtime<S> {
             input_click: Default::default(),
             held_mods: Default::default(),
             help: Default::default(),
+            spelling: Default::default(),
             help_delay: 0.5,
             ime_reset: false,
             copy_request: None,

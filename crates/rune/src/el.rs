@@ -198,6 +198,8 @@ pub struct InputSpec {
     pub(crate) key: Option<InputKeyFn>,
     pub(crate) change: Option<PressFn>,
     pub(crate) paste: Option<InputPasteFn>,
+    /// `El::spellcheck`; unset follows `spell::set_default`.
+    pub(crate) spellcheck: Option<bool>,
 }
 
 impl std::fmt::Debug for InputSpec {
@@ -722,6 +724,7 @@ pub fn text_input(edit: &TextEdit, style: TextStyle) -> El {
         key: None,
         change: None,
         paste: None,
+        spellcheck: None,
     }));
     e.sync_input_pills();
     e.sync_input_rich();

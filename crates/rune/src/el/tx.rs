@@ -91,6 +91,8 @@ pub struct Tx {
     pub(crate) live_only: bool,
     /// `Tx::open_playground` and kin, and the playground's own controls.
     pub(crate) playground: Vec<crate::playground::Request>,
+    /// `Tx::misspelling`.
+    pub(crate) misspelling: Option<crate::spell::Misspelling>,
 }
 
 /// A change to the text selection a handler asked for, carried out after its commit.
@@ -278,6 +280,13 @@ impl Tx {
     /// What this handler asks with [`Tx::select_text`] and kin shows from the next event on.
     pub fn text_selection(&self) -> Option<&crate::TextSelection> {
         self.selection.as_deref()
+    }
+
+    /// In an `on_secondary_press` handler, the misspelled word of a spellchecked field
+    /// ([`El::spellcheck`]) the press landed on, which it focused and selected, with the
+    /// checker's suggestions: Electron's `misspelledWord` and `dictionarySuggestions`.
+    pub fn misspelling(&self) -> Option<&crate::spell::Misspelling> {
+        self.misspelling.as_ref()
     }
 
     /// Select bytes `range` of the [`El::selectable`] text named `key` (a key, path or key

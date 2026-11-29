@@ -404,6 +404,7 @@ impl<S: 'static> Runtime<S> {
                 let Some(n) = self.node(&path).filter(|n| !self.is_exiting(n.id)) else { return false };
                 let Some(f) = n.handlers.on_secondary_press.clone() else { return false };
                 log_event!(self, "secondary press {path}");
+                one.misspelling = self.misspelling_at(point.window_x, point.window_y);
                 f(states!(self), point, &mut one);
                 true
             }

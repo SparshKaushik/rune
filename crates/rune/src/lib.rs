@@ -50,6 +50,7 @@ pub mod render;
 pub mod rewind;
 pub mod runtime;
 pub mod shape;
+pub mod spell;
 pub mod text;
 pub mod theme;
 pub mod time;

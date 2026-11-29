@@ -485,6 +485,12 @@ impl El {
         }
         self
     }
+    /// Checks this field's spelling or not, whatever [`spell::set_default`](crate::spell::set_default)
+    /// says, as HTML's `spellcheck` attribute does. A secure field never checks.
+    pub fn spellcheck(mut self, on: bool) -> Self {
+        if let Some(i) = &mut self.input { i.spellcheck = Some(on); }
+        self
+    }
     /// Let dependent layout reflow when this input changes; the typed text remains immediate.
     pub fn animate_edit_layout(mut self) -> Self {
         if let Some(i) = &mut self.input { i.animate_layout = true; }

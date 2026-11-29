@@ -231,6 +231,10 @@ impl<S: 'static> Runtime<S> {
                         }
                     }
                 }
+                if e.preedit.is_none() && !departing && (e.focused || !inp.single_line) && super::spell_check::on(inp) {
+                    let marks = self.spelling.drawn(&n.path, &e.text, e.range());
+                    super::spell_check::paint(&marks, e, layout, origin, tk, s, o, srgb, clip, fade, &mut self.instances);
+                }
             }
             // Span backgrounds (inline code), strikethroughs, a selection over them, then glyphs.
             let reveal = self.reveals.get(&n.id).filter(|st| !st.words.is_empty() && spec.advance_in.is_none());
