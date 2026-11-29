@@ -204,6 +204,16 @@ impl<S: 'static> Runtime<S> {
             // An explicit blur is not the temporary pointer-down blur of a scrim.
             self.last_focused = None;
         }
+        if let Some(key) = tx.focus_inside.take()
+            && let Some(root) = self.nodes.iter().position(|node| node.key.as_deref() == Some(key.as_str()))
+            && let Some(target) = (root..self.nodes.len()).find(|&idx| {
+                self.can_focus(idx)
+                    && std::iter::successors(Some(idx), |&idx| self.nodes[idx].parent).any(|idx| idx == root)
+            })
+        {
+            self.set_focus(Some(self.nodes[target].path.clone()), true);
+            self.dirty = true;
+        }
         if let Some(title) = tx.title.take() { self.window_title.set(title); }
         if let Some(mut request) = tx.window_frame.take() {
             request.spring = (request.animate && !tx.instant && !self.reduced_motion).then(|| tx.motion.unwrap_or(motion::DEFAULT));

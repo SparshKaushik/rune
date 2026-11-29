@@ -204,6 +204,7 @@ pub(super) fn merge(tx: &mut Tx, one: Tx) {
     if one.font_families.is_some() { tx.font_families = one.font_families; }
     if one.rewind.is_some() { tx.rewind = one.rewind; }
     tx.blur |= one.blur;
+    tx.focus_inside = one.focus_inside.or(tx.focus_inside.take());
     if one.select.is_some() {
         tx.select = one.select;
         tx.select_from_change = one.select_from_change;
