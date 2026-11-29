@@ -26,6 +26,12 @@ impl Titlebar {
         }
     }
 
+    /// A press on a `.window_resize()` edge.
+    pub(super) fn press_resize(&mut self, edge: ResizeEdge) {
+        self.action = Some(TitlebarAction::Resize(edge));
+        self.last_press = None;
+    }
+
     pub(super) fn clear(&mut self) {
         self.last_press = None;
     }

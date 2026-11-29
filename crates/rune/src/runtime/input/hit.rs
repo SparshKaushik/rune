@@ -198,7 +198,7 @@ impl<S: 'static> Runtime<S> {
         let s = self.env.scale;
         let n = &self.nodes[i];
         let hits_before = self.hits.len();
-        if (n.vis.hit || n.handlers.get().is_some_and(crate::el::Handlers::takes_hit) || n.input.is_some() || n.role == "textbox" || n.window_drag || n.focus.get().is_some_and(|f| f.enabled)
+        if (n.vis.hit || n.handlers.get().is_some_and(crate::el::Handlers::takes_hit) || n.input.is_some() || n.role == "textbox" || n.window_drag || n.window_resize.is_some() || n.focus.get().is_some_and(|f| f.enabled)
             || n.text.as_ref().is_some_and(|t| t.selectable))
             && !self.subtree_exiting(i)
             && self.allowed(i) && effective_opacity > 0.001 && visible

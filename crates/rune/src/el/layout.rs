@@ -279,6 +279,12 @@ impl El {
         self.window_drag = true;
         self
     }
+    /// Pressing this element resizes the window from `edge`, as a frame's border does: the
+    /// edges of a [`Chrome::caption`](crate::Chrome::caption) window, which has no system frame.
+    pub fn window_resize(mut self, edge: crate::ResizeEdge) -> Self {
+        self.window_resize = Some(edge);
+        self
+    }
     /// The caret of an editor the app draws itself rather than with `text_input`: while this
     /// element is drawn and no text field has focus, the window turns its input method on (dead
     /// keys, CJK, the emoji picker, dictation), places the candidate window at this element's

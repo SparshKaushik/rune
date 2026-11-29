@@ -691,6 +691,21 @@ fn place_chrome(window: &Window, chrome: Chrome) -> f32 {
     }
 }
 
+fn resize_direction(edge: crate::ResizeEdge) -> winit::window::ResizeDirection {
+    use crate::ResizeEdge as E;
+    use winit::window::ResizeDirection as D;
+    match edge {
+        E::North => D::North,
+        E::South => D::South,
+        E::East => D::East,
+        E::West => D::West,
+        E::NorthEast => D::NorthEast,
+        E::NorthWest => D::NorthWest,
+        E::SouthEast => D::SouthEast,
+        E::SouthWest => D::SouthWest,
+    }
+}
+
 fn titlebar_double_click(window: &Window) {
     #[cfg(target_os = "macos")]
     mac::titlebar_double_click(window);
@@ -758,6 +773,12 @@ impl<S: 'static> Host<S> {
             }
         }
         let chrome = self.chrome;
+        if crate::tooling::takes_caption(chrome, self.options.borderless) {
+            attrs = attrs.with_decorations(false);
+            #[cfg(target_os = "windows")]
+            { attrs = winit::platform::windows::WindowAttributesExtWindows::with_undecorated_shadow(attrs, true); }
+            crate::tooling::set_custom_caption(true);
+        }
         #[cfg(target_os = "macos")]
         if !self.options.borderless && chrome.full_size_content {
             use winit::platform::macos::WindowAttributesExtMacOS;

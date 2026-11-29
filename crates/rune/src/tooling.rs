@@ -81,10 +81,15 @@ pub struct Chrome {
     /// Applies only to this window's content view when borderless or full-size-content.
     /// Ordinary titled windows and NSPanel overlays keep their native behaviour.
     pub drag_regions: bool,
+    /// Windows and Linux: no system titlebar or frame, as Electron's `titleBarOverlay`. The app
+    /// draws the titlebar area (its `.window_drag()` regions), the caption buttons and the
+    /// `.window_resize()` edges; Windows keeps the frame's shadow. [`custom_caption`] says
+    /// whether the open window has it. macOS ignores it.
+    pub caption: bool,
 }
 
 impl Chrome {
-    pub const DEFAULT: Chrome = Chrome { full_size_content: true, traffic_lights: None, drag_regions: false };
+    pub const DEFAULT: Chrome = Chrome { full_size_content: true, traffic_lights: None, drag_regions: false, caption: false };
     /// Headless `--chrome` overlay and checks: macOS 26 draws 14 pt buttons on a 23 pt pitch.
     pub const TRAFFIC_LIGHT: f32 = 14.0;
     pub const TRAFFIC_PITCH: f32 = 23.0;
@@ -110,6 +115,23 @@ impl Default for Chrome {
     fn default() -> Self {
         Chrome::DEFAULT
     }
+}
+
+static CUSTOM_CAPTION: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+/// True once a window opened with [`Chrome::caption`] on Windows or Linux: the app draws its
+/// own caption buttons and resize edges. False on macOS and while the system frame stays.
+pub fn custom_caption() -> bool {
+    CUSTOM_CAPTION.load(std::sync::atomic::Ordering::Relaxed)
+}
+
+/// Whether `chrome` gives a window no system frame here.
+pub(crate) fn takes_caption(chrome: Chrome, borderless: bool) -> bool {
+    chrome.caption && !borderless && !cfg!(any(target_os = "macos", target_os = "ios", target_os = "android", target_arch = "wasm32"))
+}
+
+pub(crate) fn set_custom_caption(on: bool) {
+    CUSTOM_CAPTION.store(on, std::sync::atomic::Ordering::Relaxed);
 }
 
 static EXTRA: std::sync::OnceLock<Vec<String>> = std::sync::OnceLock::new();

@@ -23,6 +23,10 @@ pub enum Cursor {
     Move,
     ResizeColumn,
     ResizeRow,
+    /// A window's top-left or bottom-right corner (CSS `nwse-resize`).
+    ResizeNwse,
+    /// A window's top-right or bottom-left corner (CSS `nesw-resize`).
+    ResizeNesw,
     /// A precise-selection cross (CSS `crosshair`), for picking a point or dragging out a rect.
     Crosshair,
     /// No OS cursor (CSS `none`), for views that draw their own. It shows again as soon as the

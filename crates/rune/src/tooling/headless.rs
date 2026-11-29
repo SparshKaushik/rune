@@ -96,6 +96,7 @@ pub(crate) fn headless_configured<S: 'static>(mut app: crate::app::App<S>, args:
     });
     let fit_height = app.fit_content_height;
     let app_options = app.window_options.clone();
+    crate::tooling::set_custom_caption(crate::tooling::takes_caption(chrome, app_options.borderless));
     let (modifier_keys, tab_visits_controls, playground) = (app.modifier_keys, app.tab_visits_controls, app.playground.take());
     let (spec, state, shared) = app.into_parts(args.scene.as_deref());
     let shortcuts = crate::shortcuts::Guard::attach(&shared, std::sync::Arc::new(|| {}), true, false);

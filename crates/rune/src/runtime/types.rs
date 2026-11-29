@@ -130,6 +130,7 @@ pub(crate) struct Node {
     /// `El::selection_group`.
     pub(super) selection_group: bool,
     pub(super) window_drag: bool,
+    pub(super) window_resize: Option<ResizeEdge>,
     pub(super) ime_cursor: bool,
     /// Placeholder left in `self.nodes` after `try_reuse_memo` moves a node into the new pass.
     pub(super) moved_stub: bool,
@@ -193,6 +194,7 @@ impl Node {
             virtual_mount: false,
             selection_group: false,
             window_drag: false,
+            window_resize: None,
             ime_cursor: false,
             moved_stub: true,
         }
@@ -424,9 +426,15 @@ pub(super) struct Stack {
     pub(super) slides: content_slide::ContentSlides,
 }
 
+/// The edge or corner a `.window_resize()` region resizes the window from.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ResizeEdge { North, South, East, West, NorthEast, NorthWest, SouthEast, SouthWest }
+
 /// What a press on a window drag region asks the shell to do, synchronously in that press.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum TitlebarAction {
+    /// Resize the window from this edge with the pointer (the system tracks it).
+    Resize(ResizeEdge),
     /// Move the window with the pointer (the system tracks the drag).
     Drag,
     /// The titlebar double-click action (zoom, minimise or nothing, per system setting).

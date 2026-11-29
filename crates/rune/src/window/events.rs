@@ -486,6 +486,9 @@ impl<S: 'static> Host<S> {
                                     let _ = l.window.drag_window();
                                 }
                                 Some(TitlebarAction::DoubleClick) => titlebar_double_click(&l.window),
+                                Some(TitlebarAction::Resize(edge)) => {
+                                    let _ = l.window.drag_resize_window(resize_direction(edge));
+                                }
                                 None => {}
                             }
                         }
