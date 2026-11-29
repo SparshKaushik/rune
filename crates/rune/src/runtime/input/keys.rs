@@ -29,13 +29,13 @@ impl<S: 'static> Runtime<S> {
             self.input_click.clear_last();
         }
         if let Some(f) = self.focused_input().and_then(|input| input.key.clone()) {
-            if matches!(ev.key, Key::Up | Key::Down) && ev.mods == crate::Mods::default() {
+            if matches!(ev.key, crate::Key::Up | crate::Key::Down) && ev.mods == crate::Mods::default() {
                 let layout = self.focused_layout();
                 one.input_at_visual_edge = layout.as_ref().and_then(|layout| {
                     let edit = &self.focused_input()?.edit;
                     let (start, end) = edit.range();
                     let (byte, _) = edit.display_selection_range(start, end);
-                    Some(start == end && crate::text::move_line(layout, byte, ev.key == Key::Down).is_none())
+                    Some(start == end && crate::text::move_line(layout, byte, ev.key == crate::Key::Down).is_none())
                 });
             }
             if Tx::took(f(states!(self), ev, one), one) { return true; }
