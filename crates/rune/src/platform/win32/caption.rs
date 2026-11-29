@@ -13,13 +13,14 @@ use windows_sys::Win32::Graphics::Gdi::ScreenToClient;
 use windows_sys::Win32::UI::Input::KeyboardAndMouse::{TME_LEAVE, TME_NONCLIENT, TRACKMOUSEEVENT, TrackMouseEvent};
 use windows_sys::Win32::UI::Shell::{DefSubclassProc, RemoveWindowSubclass, SetWindowSubclass};
 use windows_sys::Win32::UI::WindowsAndMessaging::{
-    GetClientRect, GetCursorPos, HTMAXBUTTON, WM_LBUTTONDOWN, WM_LBUTTONUP, WM_MOUSELEAVE, WM_MOUSEMOVE,
+    GetClientRect, GetCursorPos, HTMAXBUTTON, WM_LBUTTONDOWN, WM_LBUTTONUP, WM_MOUSEMOVE,
     WM_NCHITTEST, WM_NCLBUTTONDBLCLK, WM_NCLBUTTONDOWN, WM_NCLBUTTONUP, WM_NCMOUSELEAVE, WM_NCMOUSEMOVE,
 };
 
 const ID: usize = 0x5255_4e43;
-/// `MK_LBUTTON`, which windows-sys keeps behind a feature this crate doesn't otherwise need.
+// windows-sys keeps these behind features this crate doesn't otherwise need.
 const MK_LBUTTON: WPARAM = 0x0001;
+const WM_MOUSELEAVE: u32 = 0x02A3;
 
 struct State {
     hwnd: HWND,
