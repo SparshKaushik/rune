@@ -3,7 +3,8 @@
 //! shows its tooltip under the element; a press, scroll or key hides it until the pointer
 //! leaves the element, as does the pointer leaving. The tooltip draws over everything and
 //! follows its element while that moves under the pointer. A text's links can carry their own
-//! help (`Link::help`), hit-tested on their glyphs and shown under the link.
+//! help (`Link::help`), hit-tested on their glyphs and shown under the link, and so can its
+//! pills (`PillStyle::help`), on their chips.
 //!
 //! A macOS window shows AppKit's own tooltips instead (`set_native_help`): the host registers
 //! [`Runtime::help_regions`] with its view and AppKit owns the delay, look and hiding.
@@ -12,7 +13,7 @@ use super::*;
 #[derive(Default)]
 pub(super) struct HelpState {
     /// This frame's help elements: (node, visible rect in points, `hits.len()` before it, the
-    /// link of its text when the help is that link's).
+    /// link of its text when the help is that link's, or `links.len() + k` for its pill `k`).
     hits: Vec<(NodeId, [f32; 4], usize, Option<usize>)>,
     /// The help element (and link) under the pointer and when (clock seconds) the pointer
     /// reached it.
@@ -77,20 +78,22 @@ impl<S: 'static> Runtime<S> {
     /// `rect` and clipped to `clip` (points, x0 y0 x1 y1), after the first `seq` hits.
     pub(super) fn push_link_help_hits(&mut self, i: usize, rect: [f32; 4], clip: [f32; 4], seq: usize) {
         let Some(t) = self.nodes[i].text.as_ref() else { return };
-        if !t.links.iter().any(|l| l.help.is_some()) { return; }
+        if !t.links.iter().any(|l| l.help.is_some()) && !t.pills.iter().any(|p| p.help.is_some()) { return; }
         let id = self.nodes[i].id;
-        for (k, r) in self.link_boxes(i, rect) {
-            if self.nodes[i].text.as_ref().and_then(|t| t.links.get(k)).is_none_or(|l| l.help.is_none()) { continue; }
+        for (k, r) in self.help_boxes(i, rect) {
+            if self.help_text(i, Some(k)).is_none() { continue; }
             let c = [r[0].max(clip[0]), r[1].max(clip[1]), r[2].min(clip[2]), r[3].min(clip[3])];
             if c[2] > c[0] && c[3] > c[1] { self.help.hits.push((id, c, seq, Some(k))); }
         }
     }
 
-    /// The help text of node `i`, or of its link `link`.
-    fn help_text(&self, i: usize, link: Option<usize>) -> Option<&String> {
-        match link {
-            Some(k) => self.nodes[i].text.as_ref()?.links.get(k)?.help.as_ref(),
-            None => self.nodes[i].help.as_ref(),
+    /// The help text of node `i`, or of its link or pill `link` (see `HelpState::hits`).
+    fn help_text(&self, i: usize, link: Option<usize>) -> Option<&str> {
+        let Some(k) = link else { return self.nodes[i].help.as_deref() };
+        let t = self.nodes[i].text.as_ref()?;
+        match t.links.get(k) {
+            Some(l) => l.help.as_deref(),
+            None => t.pills.get(k - t.links.len())?.help.as_deref(),
         }
     }
 
@@ -153,7 +156,7 @@ impl<S: 'static> Runtime<S> {
                 let Some(&i) = self.node_index.get(&id) else { continue };
                 let Some(text) = self.help_text(i, link) else { continue };
                 if self.subtree_exiting(i) || !self.allowed(i) { continue; }
-                regions.extend(self.unoccluded(i, r, seq).into_iter().map(|p| (p, text.clone())));
+                regions.extend(self.unoccluded(i, r, seq).into_iter().map(|p| (p, text.to_owned())));
             }
             self.help.regions = regions;
             self.help.tip = None;
@@ -183,9 +186,9 @@ impl<S: 'static> Runtime<S> {
             }
             return;
         }
-        let Some(text) = self.help_text(i, link).cloned() else { return };
+        let Some(text) = self.help_text(i, link).map(str::to_owned) else { return };
         let e = self.drawn_box(i);
-        let anchor = link.and_then(|k| self.link_boxes(i, e).into_iter().filter(|(j, _)| *j == k).map(|(_, r)| r)
+        let anchor = link.and_then(|k| self.help_boxes(i, e).into_iter().filter(|(j, _)| *j == k).map(|(_, r)| r)
             .reduce(|u, r| [u[0].min(r[0]), u[1].min(r[1]), u[2].max(r[2]), u[3].max(r[3])]));
         self.draw_tooltip(anchor.unwrap_or(e), text);
     }
@@ -330,6 +333,27 @@ mod tests {
             assert!(r[1] >= b[3] && r[0] < b[2] && r[0] + r[2] > b[0], "zoom {k}: tip {r:?} sits under the link {b:?}");
             assert!(rest(&mut rt, 300.0, 250.0).is_none(), "leaving hides it");
         }
+    }
+
+    fn pilled(_: &f32, _: &mut Cx<f32>) -> El {
+        let label = crate::text("ask @reviewer and @agent")
+            .font(crate::TextStyle::new(16.0, 400.0))
+            .pill(4..13, crate::PillStyle::new())
+            .pill(18..24, crate::PillStyle::new().help("Gone"));
+        el().w_full().h_full().child(el().pin(Some(10.0), Some(10.0), None, None).child(label))
+    }
+
+    #[test]
+    fn a_pill_shows_its_own_help_on_its_chip() {
+        let mut rt = Runtime::new(1.0, pilled, (400.0, 300.0), Env::new(true, 2.0));
+        rt.frame(0.0);
+        let i = rt.nodes.iter().position(|n| n.text.is_some()).unwrap();
+        let boxes = rt.help_boxes(i, rt.drawn_box(i));
+        assert!(boxes.iter().all(|(k, _)| *k == 1), "only the pill with help is a target: {boxes:?}");
+        let b = boxes[0].1;
+        let (text, r) = rest(&mut rt, (b[0] + b[2]) * 0.5, (b[1] + b[3]) * 0.5).expect("tip on the pill");
+        assert_eq!(text, "Gone");
+        assert!(r[1] >= b[3], "tip {r:?} sits under the pill {b:?}");
     }
 
     #[test]

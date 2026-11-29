@@ -151,6 +151,28 @@ impl<S: 'static> Runtime<S> {
         out
     }
 
+    /// Help targets of node `i` for border box `rect`: its link boxes, then the chip boxes of
+    /// its pills that have help, numbered after the links (`links.len() + pill`).
+    pub(super) fn help_boxes(&self, i: usize, rect: [f32; 4]) -> Vec<(usize, [f32; 4])> {
+        let mut out = self.link_boxes(i, rect);
+        let n = &self.nodes[i];
+        let (Some(spec), Some(layout)) = (&n.text, &n.text_layout) else { return out };
+        if !spec.pills.iter().any(|p| p.help.is_some()) { return out; }
+        let s = self.env.scale;
+        let z = self.drawn_scale.get(i).copied().unwrap_or(1.0);
+        let [ox, oy] = origin(n, spec, layout, rect, s, z);
+        let px = s / z.max(1e-4);
+        let len = layout_len(n, spec);
+        for (k, p) in spec.pills.iter().enumerate().filter(|(_, p)| p.help.is_some()) {
+            let (a, b) = drawn(n, p.start, p.end);
+            let (a, b) = ((a as usize).min(len), (b as usize).min(len));
+            for (bb, _) in crate::text::range_boxes(layout, a, b, true) {
+                out.push((spec.links.len() + k, [ox + bb.x0 as f32 / px, oy + bb.y0 as f32 / px, ox + bb.x1 as f32 / px, oy + bb.y1 as f32 / px]));
+            }
+        }
+        out
+    }
+
     /// The link of node `i` under window point (x, y).
     pub(super) fn link_at(&self, i: usize, x: f32, y: f32) -> Option<usize> {
         if self.nodes[i].text.as_ref().is_none_or(|t| t.links.is_empty()) { return None; }

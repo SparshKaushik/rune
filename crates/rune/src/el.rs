@@ -357,16 +357,24 @@ pub(crate) type PillStyleFn = Rc<dyn Fn(&str) -> PillStyle>;
 /// How one [`Mark::Pill`](crate::Mark::Pill) chip looks: any part left unset falls back to
 /// [`El::pill_colors`] and [`El::pill_icon`], then the field's defaults. Build one with
 /// `PillStyle::default().bg(..).icon(..)`.
-#[derive(Clone, Copy, Debug, Default)]
+#[derive(Clone, Debug, Default)]
 pub struct PillStyle {
     pub(crate) bg: Option<Color>,
     pub(crate) fg: Option<Color>,
     pub(crate) icon: Option<&'static crate::Icon>,
+    pub(crate) help: Option<Rc<str>>,
 }
 
 impl PillStyle {
     pub const fn new() -> Self {
-        Self { bg: None, fg: None, icon: None }
+        Self { bg: None, fg: None, icon: None, help: None }
+    }
+    /// A tooltip for this chip alone, as [`Link::help`](crate::Link::help) is for a link: shown
+    /// after the hover delay while the pointer rests on the chip. An empty string sets none.
+    pub fn help(mut self, text: impl Into<String>) -> Self {
+        let text = text.into();
+        self.help = (!text.is_empty()).then(|| Rc::from(text));
+        self
     }
     /// The chip's colour.
     pub const fn bg(mut self, bg: Color) -> Self {

@@ -80,6 +80,8 @@ pub(crate) struct PillChip {
     pub icon: Option<&'static Icon>,
     pub bg: Option<Color>,
     pub fg: Option<Color>,
+    /// `PillStyle::help`: hit-tested on the chip's boxes like a link's help.
+    pub help: Option<std::rc::Rc<str>>,
 }
 
 /// A pill chip's horizontal geometry in points for text of `size` points: the room before its

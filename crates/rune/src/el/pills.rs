@@ -35,7 +35,7 @@ impl El {
                 continue;
             }
             let at = t.pills.partition_point(|p| p.start < start);
-            t.pills.insert(at, PillChip { start, end, icon: st.icon, bg: st.bg, fg: st.fg });
+            t.pills.insert(at, PillChip { start, end, icon: st.icon, bg: st.bg, fg: st.fg, help: st.help });
         }
         t.spans = with_pill_colors(&t.spans, &t.pills);
         self
