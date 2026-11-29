@@ -356,6 +356,26 @@ fn presses_on_a_window_drag_region_move_the_window_but_not_its_buttons() {
 }
 
 #[test]
+fn a_right_click_on_a_window_drag_region_asks_for_the_window_menu() {
+    fn view(_: &(), _: &mut Cx<()>) -> El {
+        col().size(200.0, 200.0)
+            .child(crate::el::row().size(200.0, 40.0).window_drag()
+                .child(el().size(40.0, 40.0).on_press(|_: &mut ()| {}))
+                .child(el().size(40.0, 40.0).on_secondary_press(|_: &mut (), _, _: &mut crate::Tx| {})))
+            .child(el().size(200.0, 40.0))
+    }
+    let mut rt = Runtime::new((), view, (200.0, 200.0), Env::new(true, 1.0));
+    rt.frame(0.0);
+    for (x, y, menu) in [(150.0, 20.0, true), (20.0, 20.0, false), (60.0, 20.0, false), (100.0, 60.0, false)] {
+        rt.pointer_move(x, y);
+        rt.secondary_down(x, y);
+        assert_eq!(rt.take_titlebar_action() == Some(TitlebarAction::Menu), menu, "press at {x}, {y}");
+        rt.secondary_up(x, y);
+        assert_eq!(rt.take_titlebar_action() == Some(TitlebarAction::Menu), menu, "release at {x}, {y}");
+    }
+}
+
+#[test]
 fn a_double_press_on_nothing_in_the_native_titlebar_band_takes_the_titlebar_action() {
     fn view(_: &(), _: &mut Cx<()>) -> El {
         col().size(200.0, 200.0).child(el().key("button").size(40.0, 40.0).on_press(|_: &mut ()| {}))

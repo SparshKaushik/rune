@@ -441,6 +441,8 @@ pub enum TitlebarAction {
     Drag,
     /// The titlebar double-click action (zoom, minimise or nothing, per system setting).
     DoubleClick,
+    /// A right-click on a drag region: the window's menu, as a title bar's right-click opens it.
+    Menu,
 }
 
 #[derive(Clone, Copy, Debug, Default)]

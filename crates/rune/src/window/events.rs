@@ -489,7 +489,7 @@ impl<S: 'static> Host<S> {
                                 Some(TitlebarAction::Resize(edge)) => {
                                     let _ = l.window.drag_resize_window(resize_direction(edge));
                                 }
-                                None => {}
+                                Some(TitlebarAction::Menu) | None => {}
                             }
                         }
                         (ElementState::Released, false) => rt.pointer_up(x, y),
@@ -503,6 +503,9 @@ impl<S: 'static> Host<S> {
                     match state {
                         ElementState::Pressed => rt.secondary_down(x, y),
                         ElementState::Released => rt.secondary_up(x, y),
+                    }
+                    if rt.take_titlebar_action() == Some(TitlebarAction::Menu) {
+                        window_menu(&l.window, x, y, state == ElementState::Pressed);
                     }
                 }
                 l.window.request_redraw();

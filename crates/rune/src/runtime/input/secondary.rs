@@ -21,6 +21,11 @@ impl<S: 'static> Runtime<S> {
         text
     }
 
+    /// Whether (x, y) is on a `.window_drag()` region rather than on something inside it.
+    fn on_drag_region(&self, x: f32, y: f32) -> bool {
+        self.primary_target(x, y).is_some_and(|i| self.nodes[i].window_drag)
+    }
+
     /// Capture a secondary gesture without activating primary actions or text selection.
     pub fn secondary_down(&mut self, x: f32, y: f32) {
         self.pointer = Some((x, y));
@@ -28,12 +33,19 @@ impl<S: 'static> Runtime<S> {
         self.keyboard_focus = false;
         self.dismiss_help();
         self.secondary_capture = self.secondary_target(x, y).map(str::to_owned);
+        if self.secondary_capture.is_none() && self.on_drag_region(x, y) {
+            self.titlebar.press_menu();
+        }
         let i = self.secondary_capture.as_ref().and_then(|p| self.nodes.iter().position(|n| &n.path == p));
         self.secondary_link_down(i, x, y);
     }
 
     pub fn secondary_up(&mut self, x: f32, y: f32) {
         self.pointer = Some((x, y));
+        // Both ends ask: the shell opens the menu on whichever its platform needs.
+        if self.secondary_capture.is_none() && self.on_drag_region(x, y) {
+            self.titlebar.press_menu();
+        }
         let down_link = self.take_secondary_link();
         if let Some(path) = self.secondary_capture.take()
             && self.secondary_target(x, y) == Some(path.as_str())

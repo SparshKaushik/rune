@@ -32,6 +32,11 @@ impl Titlebar {
         self.last_press = None;
     }
 
+    /// A right-click on a `.window_drag()` region that has no menu of its own.
+    pub(super) fn press_menu(&mut self) {
+        self.action = Some(TitlebarAction::Menu);
+    }
+
     pub(super) fn clear(&mut self) {
         self.last_press = None;
     }
