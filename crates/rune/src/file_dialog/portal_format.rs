@@ -99,7 +99,7 @@ mod tests {
     #[test]
     fn cancelled_or_ended_dialog_is_no_choice() {
         assert_eq!(outcome(1, &uris(&["file:///tmp/a"]), false).unwrap(), Vec::<PathBuf>::new());
-        assert_eq!(outcome(2, &[]).unwrap(), Vec::<PathBuf>::new());
+        assert_eq!(outcome(2, &[], false).unwrap(), Vec::<PathBuf>::new());
         assert!(outcome(3, &[], false).is_err());
     }
     #[test]

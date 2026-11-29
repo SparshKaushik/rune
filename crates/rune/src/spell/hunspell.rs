@@ -1,6 +1,6 @@
 //! Linux and the BSDs: the system's Hunspell dictionary for the user's locale, read by
 //! spellbook, else the US English one Rune carries (SCOWL's, as Debian ships it; see
-//! `en_US.LICENSE`). Chromium downloads the locale's dictionary instead.
+//! `LICENSE-en_US.txt`). Chromium downloads the locale's dictionary instead.
 
 use super::Backend;
 
