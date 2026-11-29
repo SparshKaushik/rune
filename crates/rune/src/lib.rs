@@ -166,7 +166,7 @@ pub use input::canvas_input::RotateEvent;
 pub use input::canvas_input::WheelEvent;
 pub use input::canvas_input::WheelWatch;
 pub use input::physical_input::PhysicalInput;
-pub use input::time::last_input;
+pub use input::time::{last_activity, last_input};
 pub use latest::Latest;
 pub use live::Live;
 pub use live::LiveText;

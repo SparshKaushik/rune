@@ -15,6 +15,14 @@ fn an_event_timestamp_is_the_instant_that_long_before_the_uptime_read() {
     assert_eq!(since_boot(now, 1000.0, f64::NAN), now);
 }
 
+#[test]
+fn only_presses_keys_and_scrolling_count_as_activity() {
+    assert!(deliberate(Kind::Key, true) && !deliberate(Kind::Key, false), "a key going down, not up");
+    assert!(deliberate(Kind::Mouse, true), "a pointer press");
+    assert!(!deliberate(Kind::Mouse, false), "moving the pointer, or releasing a button");
+    assert!(deliberate(Kind::Wheel, false) && deliberate(Kind::Magnify, false));
+}
+
 #[derive(Default)]
 struct Seen {
     keys: Vec<(Key, Option<Instant>)>,
