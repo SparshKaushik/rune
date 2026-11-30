@@ -708,16 +708,16 @@ fn resize_direction(edge: crate::ResizeEdge) -> winit::window::ResizeDirection {
 }
 
 /// The window's menu at (x, y) in window points, as a right-click on a title bar opens it:
-/// Wayland's on the press, whose serial it needs; X11's once the press's pointer grab is gone so
-/// the window manager can take the pointer; Windows' system menu on the release, as its own
-/// title bars open it. macOS has none.
+/// Wayland's on the press, whose serial it needs; X11's on the press too, as Chromium's, after
+/// releasing the press's pointer grab so the window manager can take the pointer; Windows' system
+/// menu on the release, as its own title bars open it. macOS has none.
 fn window_menu(window: &Window, x: f32, y: f32, pressed: bool) {
     #[cfg(all(unix, not(target_os = "macos"), not(target_os = "ios"), not(target_os = "android")))]
     {
         use winit::raw_window_handle::{HasWindowHandle, RawWindowHandle};
         let wayland = window.window_handle().is_ok_and(|h| matches!(h.as_raw(), RawWindowHandle::Wayland(_)));
         if !wayland {
-            if !pressed {
+            if pressed {
                 let k = window.scale_factor() as f32;
                 let _ = crate::platform::x11::window_menu::show(window, (x * k).round() as i32, (y * k).round() as i32);
             }
