@@ -43,7 +43,12 @@ members = [
     "examples/frosted-bar",
     "examples/odometer",
 ]
-exclude = ["tools/rune-dev-guard"]
+exclude = ["tools/rune-dev-guard", "vendor/winit"]
+
+# winit 0.30.13 with s5code's Wayland patch (vendor/winit/S5CODE-PATCH.md). `rune` names the path
+# itself, so apps that depend on the fork get it too; this patch keeps the workspace on one winit.
+[patch.crates-io]
+winit = { path = "vendor/winit" }
 
 [workspace.package]
 edition = "2024"
