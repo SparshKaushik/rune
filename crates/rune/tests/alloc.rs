@@ -25,6 +25,8 @@ fn disabled_trace_hooks_neither_format_nor_allocate() {
     fn view(_: &(), _: &mut Cx<()>) -> El { rune::el().trace_name("shell") }
     let mut rt = Runtime::new((), view, (100.0, 100.0), Env { system_dark: true, scale: 1.0 });
     rt.frame(0.0);
+    // Debug builds time callbacks; the first one caches its settings, which may allocate once.
+    rt.update(|_, _| {});
     let element = rune::el();
     let before = allocs();
     let _named = element.trace_name("chip:Area").trace_namespace("gpui", "pill");

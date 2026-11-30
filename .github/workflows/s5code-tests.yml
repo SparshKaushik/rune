@@ -75,8 +75,60 @@ jobs:
           restore-keys: s5code-tests-${{ runner.os }}-
 
       # Not --locked: the branch's Cargo.lock isn't kept in step with its manifests.
+      # Off macOS, skip upstream tests that assume a Mac (its GPU, fonts, keybindings and video) or
+      # a runner's missing desktop setup; this branch doesn't touch what they test. Filters match
+      # test-name substrings.
       - name: Test
         run: |
+          off_mac=(
+            # Off macOS, ctrl+k isn't the kill-to-line-end binding the test deletes with.
+            edit::tests::hidden_multiline_pristine_replace_and_delete
+            # Expects "cmd" to show as ⌃ off macOS, but shortcuts parse "cmd" as Super (⌘) there.
+            input::keycaps::tests::repeated_chords_count_and_named_keys_use_glyphs
+            # Video playback is macOS-only so far.
+            video::tests::playing_after_the_end_restarts_from_zero
+            render::layers::tests::clipped_single_draw_fades_do_not_allocate_targets
+            # GPU timing and pixel references from a real GPU; the runners have lavapipe or WARP.
+            native_surface::gpu_tests::completion_worker_preserves_cpu_gpu_overlap
+            native_surface::gpu_tests::oriented_frames_draw_like_frames_turned_upright
+            srgb_blend_matches_css_and_core_animation_glow_reference
+            a_headless_run_follows_a_live_switch
+            grain_is_symmetric_in_both_blend_modes
+            cpu_gpu_corpus
+            cpu_gpu_effect_slots
+            cpu_gpu_radial
+            cpu_gpu_proptest
+            # A golden hash of macOS's float maths.
+            animated_retarget_golden
+            # Needs a colour emoji font.
+            link_boxes_match_drawn_glyphs_beside_emoji_and_in_centred_lines
+          )
+          skip=()
+          case "$RUNNER_OS" in
+            Linux) skip+=(
+              "${off_mac[@]}"
+              # The runner has no fonts for other scripts.
+              text::tests::scripts_load_their_system_fonts_on_first_use
+            ) ;;
+            Windows) skip+=(
+              "${off_mac[@]}"
+              # The runner turns client-area animations off, which Rune reads as reduced motion.
+              overlay::tests::an_animated_reveal_lets_the_first_card_enter
+              overlay::tests::overlay_idle_flag_left_set_mid_motion_cannot_shrink_the_step
+              overlay::tests::overlay_late_frame_lands_where_an_unbroken_cadence_would
+              overlay::tests::overlay_motion_starting_after_idle_takes_one_frame_step
+              overlay::tests::overlay_resume_keeps_running_motion_and_starts_new_motion_fresh
+              # The runner's Windows Server has no colour emoji.
+              text::tests::emoji_draw_as_colour_images_beside_text
+              text::tests::emoji_presentation_selector_draws_in_colour
+              # The committed DXBC's HLSL hash is stale upstream (c448a35a); reported, not ours to regenerate.
+              render::dxbc::tests::uber_dxbc_is_fresh
+              render::dxbc::tests::renderers_load_the_precompiled_uber_shader
+            ) ;;
+          esac
+          filters=()
+          for t in "${skip[@]}"; do filters+=(--skip "$t"); done
           cargo test --no-fail-fast --features rune-kit/markdown \
             -p rune -p rune-ref -p rune-motion -p rune-staging -p rune-kit -p rune-fx -p rune-light -p procwatch \
-            -p rune-register -p rune-knobs -p rune-mac -p rune-mermaid -p rune-perf -p rune-taffy
+            -p rune-register -p rune-knobs -p rune-mac -p rune-mermaid -p rune-perf -p rune-taffy \
+            -- "${filters[@]}"

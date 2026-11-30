@@ -11,8 +11,11 @@ use super::{STALL_CPU_RATIO, STALL_MS};
 pub(crate) fn wait_ms() -> Option<f64> {
     #[cfg(any(target_os = "linux", target_os = "android"))]
     {
-        let stats = std::fs::read_to_string("/proc/thread-self/schedstat").ok()?;
-        let ns: f64 = stats.split_whitespace().nth(1)?.parse().ok()?;
+        // A stack buffer: `Stall` reads this around every app callback, which mustn't allocate.
+        use std::io::Read;
+        let mut buf = [0u8; 96];
+        let len = std::fs::File::open("/proc/thread-self/schedstat").ok()?.read(&mut buf).ok()?;
+        let ns: f64 = std::str::from_utf8(&buf[..len]).ok()?.split_whitespace().nth(1)?.parse().ok()?;
         Some(ns / 1e6)
     }
     #[cfg(not(any(target_os = "linux", target_os = "android")))]
