@@ -292,6 +292,7 @@ pub struct InlineImage {
     descent: f32,
     rise: f32,
     bleed: f32,
+    radius: f32,
     label: Option<String>,
 }
 
@@ -301,7 +302,7 @@ fn points(v: f32) -> f32 {
 
 impl InlineImage {
     pub fn new(pixels: crate::Pixels, width: f32, ascent: f32, descent: f32) -> Self {
-        Self { pixels, width: points(width), ascent: points(ascent), descent: points(descent), rise: 0.0, bleed: 0.0, label: None }
+        Self { pixels, width: points(width), ascent: points(ascent), descent: points(descent), rise: 0.0, bleed: 0.0, radius: 0.0, label: None }
     }
     /// Shifts the image vertically relative to the text baseline in points: positive values raise
     /// the box upward above the baseline and negative values lower it below. Non-finite values
@@ -316,6 +317,11 @@ impl InlineImage {
         self.bleed = self::points(points);
         self
     }
+    /// Rounds the image's corners by `points`, as a chat's inline media frame does.
+    pub fn radius(mut self, points: f32) -> Self {
+        self.radius = self::points(points);
+        self
+    }
     /// Accessible text spoken by assistive technology in place of the replaced bytes (such as a
     /// formula's TeX source or an inline image's alt text). Substituted directly into the text's
     /// accessible value, name-from-content and `TextRun`s without emitting a duplicate sibling
@@ -327,11 +333,11 @@ impl InlineImage {
         self
     }
     pub(crate) fn into_bare(self) -> BareIcon {
-        let Self { pixels, width, ascent, descent, rise, bleed, label } = self;
+        let Self { pixels, width, ascent, descent, rise, bleed, radius, label } = self;
         BareIcon {
             size: 0.0,
             gap: 0.0,
-            radius: 0.0,
+            radius,
             image: Some(pixels),
             replace: Some(Replace { width, ascent, descent, rise, bleed }),
             label,
