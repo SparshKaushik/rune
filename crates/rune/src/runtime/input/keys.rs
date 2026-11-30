@@ -8,6 +8,7 @@ impl RuntimeCore {
         let physical_key = one.physical_key;
         one.by_keys = true;
         one.focused = self.focused_key();
+        one.focused_editable = self.focused_input().is_some();
         if matches!(ev.key, crate::Key::Modifier { .. }) { return !repeat && self.route_modifier(app, ev, one); }
         if matches!(ev.key, crate::Key::Media(_)) && !self.kbd.media_keys { return false; }
         // Any other key while Ctrl and Shift are down makes them a shortcut, not a direction.

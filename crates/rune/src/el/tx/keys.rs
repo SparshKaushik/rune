@@ -73,6 +73,11 @@ impl Tx {
         self.focused.as_deref()
     }
 
+    /// In a key handler, whether the focused element is a text field (a `text_input`, or a
+    /// virtual row's field scrolled out of view): the browser's `input`/`textarea`/
+    /// `contenteditable` focus. False outside key handlers.
+    pub fn focused_editable(&self) -> bool { self.focused_editable }
+
     /// Whether focus is on an element matching `key` or anywhere inside it (CSS `:focus-within`),
     /// as this event arrived (or after the transition inside [`El::on_focus_change`](crate::El::on_focus_change)
     /// and [`El::on_focus_within_change`](crate::El::on_focus_within_change)).
