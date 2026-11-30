@@ -83,8 +83,10 @@ pub struct Chrome {
     pub drag_regions: bool,
     /// Windows and Linux: no system titlebar or frame, as Electron's `titleBarOverlay`. The app
     /// draws the titlebar area (its `.window_drag()` regions), the caption buttons and the
-    /// `.window_resize()` edges; Windows keeps the frame's shadow. [`custom_caption`] says
-    /// whether the open window has it. macOS ignores it.
+    /// `.window_resize()` edges. Windows keeps the frame's shadow and its invisible left, right
+    /// and bottom borders, which resize from just outside the window, so the app needs edges
+    /// only along the top there. [`custom_caption`] says whether the open window has it. macOS
+    /// ignores it.
     pub caption: bool,
 }
 
