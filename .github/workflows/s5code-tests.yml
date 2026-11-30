@@ -30,6 +30,9 @@ jobs:
         shell: bash
     env:
       CARGO_TERM_COLOR: never
+      # Workspace crates' debug info made the rune lib's test build OOM on the Linux runner.
+      CARGO_PROFILE_DEV_DEBUG: "0"
+      CARGO_INCREMENTAL: "0"
     steps:
       - uses: actions/checkout@v5
 
@@ -41,6 +44,16 @@ jobs:
           sudo apt-get install -y -qq build-essential pkg-config cmake libxkbcommon-dev libxkbcommon-x11-0 \
             libvulkan1 mesa-vulkan-drivers libssl-dev libx11-dev libxcursor-dev libxrandr-dev libxi-dev \
             libwayland-dev libfontconfig-dev
+
+      # Two rustc jobs and extra swap keep the rune lib's test build under the runner's memory.
+      - name: Memory
+        if: runner.os == 'Linux'
+        run: |
+          sudo fallocate -l 8G /swapfile-s5code
+          sudo chmod 600 /swapfile-s5code
+          sudo mkswap -q /swapfile-s5code
+          sudo swapon /swapfile-s5code
+          echo CARGO_BUILD_JOBS=2 >> "$GITHUB_ENV"
 
       - name: Install Rust
         run: |
