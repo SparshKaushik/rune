@@ -134,6 +134,11 @@ pub struct WindowState {
     /// sends `None` for the new size in the configure.
     stateless_size: LogicalSize<u32>,
 
+    /// s5code: a transparent margin around the window geometry (left, top, right, bottom), and
+    /// how far past the geometry the surface takes input. `size` includes the margin; the
+    /// compositor's configure sizes are the geometry's.
+    shadow_margin: ([u32; 4], u32),
+
     /// Initial window size provided by the user. Removed on the first
     /// configure.
     initial_size: Option<Size>,
@@ -213,6 +218,7 @@ impl WindowState {
             custom_cursor_pool: winit_state.custom_cursor_pool.clone(),
             size: initial_size.to_logical(1.),
             stateless_size: initial_size.to_logical(1.),
+            shadow_margin: ([0; 4], 0),
             initial_size: Some(initial_size),
             text_inputs: Vec::new(),
             theme,
@@ -331,14 +337,22 @@ impl WindowState {
             }
         };
 
+        // s5code: the compositor sizes the geometry; the surface keeps the margin around it.
+        let [l, t, r, b] = self.shadow_margin.0;
+        if !constrain {
+            new_size = (new_size.width + l + r, new_size.height + t + b).into();
+        }
+
         // Apply configure bounds only when compositor let the user decide what size to pick.
         if constrain {
             let bounds = self.inner_size_bounds(&configure);
-            new_size.width =
-                bounds.0.map(|bound_w| new_size.width.min(bound_w.get())).unwrap_or(new_size.width);
+            new_size.width = bounds
+                .0
+                .map(|bound_w| new_size.width.min(bound_w.get() + l + r))
+                .unwrap_or(new_size.width);
             new_size.height = bounds
                 .1
-                .map(|bound_h| new_size.height.min(bound_h.get()))
+                .map(|bound_h| new_size.height.min(bound_h.get() + t + b))
                 .unwrap_or(new_size.height);
         }
 
@@ -704,19 +718,56 @@ impl WindowState {
         // Reload the hint.
         self.reload_transparency_hint();
 
-        // Set the window geometry.
-        self.window.xdg_surface().set_window_geometry(
-            x,
-            y,
-            outer_size.width as i32,
-            outer_size.height as i32,
-        );
+        // Set the window geometry, without the shadow margin (s5code).
+        let [l, t, r, b] = self.shadow_margin.0;
+        let (x, y) = (x + l as i32, y + t as i32);
+        let width = outer_size.width.saturating_sub(l + r).max(1) as i32;
+        let height = outer_size.height.saturating_sub(t + b).max(1) as i32;
+        self.window.xdg_surface().set_window_geometry(x, y, width, height);
+
+        // s5code: only the band around the geometry takes input; clicks on the rest of the
+        // shadow reach the surfaces below.
+        if self.shadow_margin.0 != [0; 4] {
+            let input = self.shadow_margin.1 as i32;
+            if let Ok(region) = Region::new(&*self.compositor) {
+                region.add(x - input, y - input, width + 2 * input, height + 2 * input);
+                self.window.wl_surface().set_input_region(Some(region.wl_region()));
+            }
+        }
 
         // Update the target viewport, this is used if and only if fractional scaling is in use.
         if let Some(viewport) = self.viewport.as_ref() {
             // Set inner size without the borders.
             viewport.set_destination(self.size.width as _, self.size.height as _);
         }
+    }
+
+    /// s5code: sets the shadow margin and input band, keeping the window geometry's size: the
+    /// surface grows or shrinks around it. Returns the new inner size.
+    pub fn set_shadow_margin(&mut self, margin: [u32; 4], input: u32) -> LogicalSize<u32> {
+        if self.shadow_margin == (margin, input) {
+            return self.size;
+        }
+        let ([l, t, r, b], [nl, nt, nr, nb]) = (self.shadow_margin.0, margin);
+        let regrow = |size: LogicalSize<u32>| {
+            LogicalSize::new(
+                size.width.saturating_sub(l + r).max(1) + nl + nr,
+                size.height.saturating_sub(t + b).max(1) + nt + nb,
+            )
+        };
+        let size = regrow(self.size);
+        self.stateless_size = regrow(self.stateless_size);
+        if margin == [0; 4] {
+            self.window.wl_surface().set_input_region(None);
+        }
+        self.shadow_margin = (margin, input);
+        self.resize(size);
+        size
+    }
+
+    /// s5code: whether the compositor tiled the window against any edge.
+    pub fn is_tiled(&self) -> bool {
+        self.last_configure.as_ref().is_some_and(|configure| configure.is_tiled())
     }
 
     /// Get the scale factor of the window.

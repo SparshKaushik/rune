@@ -235,6 +235,22 @@ impl Window {
     pub(crate) fn xdg_toplevel(&self) -> Option<NonNull<c_void>> {
         NonNull::new(self.window.xdg_toplevel().id().as_ptr().cast())
     }
+
+    /// s5code: see `WindowExtWayland::set_shadow_margin`.
+    pub(crate) fn set_shadow_margin(&self, margin: [u32; 4], input: u32) -> PhysicalSize<u32> {
+        let mut window_state = self.window_state.lock().unwrap();
+        let size = window_state.set_shadow_margin(margin, input);
+        let scale_factor = window_state.scale_factor();
+        drop(window_state);
+        // NOTE: Requires commit to be applied.
+        self.request_redraw();
+        super::logical_to_physical_rounded(size, scale_factor)
+    }
+
+    /// s5code: see `WindowExtWayland::is_tiled`.
+    pub(crate) fn is_tiled(&self) -> bool {
+        self.window_state.lock().unwrap().is_tiled()
+    }
 }
 
 impl Window {

@@ -17,6 +17,7 @@
 use std::ffi::c_void;
 use std::ptr::NonNull;
 
+use crate::dpi::PhysicalSize;
 use crate::event_loop::{ActiveEventLoop, EventLoop, EventLoopBuilder};
 use crate::monitor::MonitorHandle;
 use crate::window::{Window, WindowAttributes};
@@ -81,6 +82,18 @@ impl<T> EventLoopBuilderExtWayland for EventLoopBuilder<T> {
 pub trait WindowExtWayland {
     /// Returns `xdg_toplevel` of the window or [`None`] if the window is X11 window.
     fn xdg_toplevel(&self) -> Option<NonNull<c_void>>;
+
+    /// s5code: a transparent margin around the window geometry, where the app draws its own
+    /// shadow, as GTK and Chromium do for client-side frames. `margin` is left, top, right and
+    /// bottom in logical pixels; only `input` logical pixels of it around the geometry take
+    /// input. The geometry keeps its size and the inner size grows or shrinks around it, so the
+    /// compositor's configure sizes, which are the geometry's, gain the margin too. Zeros remove
+    /// it (and reset the input region, which `set_cursor_hittest` also sets). Returns the new
+    /// inner size, or [`None`] on X11.
+    fn set_shadow_margin(&self, margin: [u32; 4], input: u32) -> Option<PhysicalSize<u32>>;
+
+    /// s5code: whether the compositor tiled the window against any edge. False on X11.
+    fn is_tiled(&self) -> bool;
 }
 
 impl WindowExtWayland for Window {
@@ -92,6 +105,33 @@ impl WindowExtWayland for Window {
             crate::platform_impl::Window::X(_) => None,
             #[cfg(wayland_platform)]
             crate::platform_impl::Window::Wayland(window) => window.xdg_toplevel(),
+        }
+    }
+
+    #[inline]
+    fn set_shadow_margin(&self, margin: [u32; 4], input: u32) -> Option<PhysicalSize<u32>> {
+        #[allow(clippy::single_match)]
+        match &self.window {
+            #[cfg(x11_platform)]
+            crate::platform_impl::Window::X(_) => {
+                let _ = (margin, input);
+                None
+            },
+            #[cfg(wayland_platform)]
+            crate::platform_impl::Window::Wayland(window) => {
+                Some(window.set_shadow_margin(margin, input))
+            },
+        }
+    }
+
+    #[inline]
+    fn is_tiled(&self) -> bool {
+        #[allow(clippy::single_match)]
+        match &self.window {
+            #[cfg(x11_platform)]
+            crate::platform_impl::Window::X(_) => false,
+            #[cfg(wayland_platform)]
+            crate::platform_impl::Window::Wayland(window) => window.is_tiled(),
         }
     }
 }
