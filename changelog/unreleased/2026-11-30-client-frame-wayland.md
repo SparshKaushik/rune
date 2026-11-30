@@ -1,0 +1,1 @@
+- **`Chrome::client_frame` works on Wayland too.** The vendored winit (`vendor/winit`, patched as `vendor/winit/S5CODE-PATCH.md` says) keeps the margin outside the xdg window geometry, sizes the surface around the compositor's configure sizes, takes input only in the resize band, and reports the tiled state, where the margin goes away.

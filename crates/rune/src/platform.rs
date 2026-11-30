@@ -24,4 +24,6 @@ pub mod web;
 #[cfg(target_os = "windows")]
 pub(crate) mod win32;
 #[cfg(all(unix, not(target_os = "macos"), not(target_os = "ios"), not(target_os = "android")))]
+pub(crate) mod client_frame;
+#[cfg(all(unix, not(target_os = "macos"), not(target_os = "ios"), not(target_os = "android")))]
 pub(crate) mod x11;

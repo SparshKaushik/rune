@@ -252,9 +252,14 @@ impl<S: 'static> Host<S> {
                 }
             }
             WindowEvent::Resized(size) => {
-                // Before the new viewport lays the app out around the margin.
+                // Before the new viewport lays the app out around the margin, which on Wayland
+                // also resizes the surface.
                 #[cfg(all(unix, not(target_os = "macos"), not(target_os = "ios"), not(target_os = "android")))]
-                if let Some(frame) = &mut l.native.frame && frame.sync(&l.window) { rt.invalidate(); l.window.request_redraw(); }
+                let size = if let Some(frame) = &mut l.native.frame && frame.sync(&l.window) {
+                    rt.invalidate();
+                    l.window.request_redraw();
+                    l.window.inner_size()
+                } else { size };
                 rt.set_titlebar_inset(place_chrome(&l.window, chrome));
                 let was_live = rt.live_visible();
                 rt.set_live_visible(l.visible && !l.occluded && size.width > 0 && size.height > 0 && !l.minimized());

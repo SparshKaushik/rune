@@ -90,9 +90,9 @@ pub struct Chrome {
     pub caption: bool,
     /// Linux, with `caption`: a transparent margin around the content, as Chromium gives
     /// Electron's frameless windows, where the app draws the window's shadow and its resize
-    /// edges ([`client_frame_margin`]). Only on X11 under a compositing manager; none while the
-    /// window is maximized, full screen or tiled. Wayland keeps none: winit makes the whole
-    /// surface the window's geometry.
+    /// edges ([`client_frame_margin`]). On Wayland, and on X11 under a compositing manager; none
+    /// while the window is maximized, full screen or tiled. The window manager sees the window
+    /// without it (`_GTK_FRAME_EXTENTS`, the xdg window geometry).
     pub client_frame: Option<ClientFrame>,
 }
 
