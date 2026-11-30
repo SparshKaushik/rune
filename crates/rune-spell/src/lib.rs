@@ -478,6 +478,19 @@ pub fn misspelled_at(text: &str, at: usize) -> Option<(usize, usize)> {
     misspelled(text, None).iter().copied().find(|&(a, b)| a <= at && at <= b)
 }
 
+static DEFAULT_ON: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+/// Every text field checks spelling unless it says otherwise (`El::spellcheck(false)`), as
+/// Electron's `webPreferences.spellcheck` does. Off by default; set it before the first view.
+pub fn set_default(on: bool) {
+    DEFAULT_ON.store(on, std::sync::atomic::Ordering::Relaxed);
+}
+
+/// Whether a field checks spelling before it says (`set_default`).
+pub fn default_on() -> bool {
+    DEFAULT_ON.load(std::sync::atomic::Ordering::Relaxed)
+}
+
 /// The platform spell checker's replacement suggestions for misspelled `word`, best first
 /// (capped at 5, matching Chromium's context menu). Returns an empty list where no checker or
 /// dictionary is available.

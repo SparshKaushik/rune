@@ -285,7 +285,7 @@ pub fn text_input(edit: &TextEdit, style: TextStyle) -> El {
         paste: None,
         copy: None,
         field_menu: None,
-        spellcheck: false,
+        spellcheck: rune_spell::default_on(),
         reveal_caret_on_focus: false,
         read_only: false,
         selection_style: None,
