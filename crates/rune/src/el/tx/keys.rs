@@ -78,6 +78,11 @@ impl Tx {
     /// `contenteditable` focus. False outside key handlers.
     pub fn focused_editable(&self) -> bool { self.focused_editable }
 
+    /// For the focused input's plain Up or Down handler, whether a collapsed caret is already on
+    /// the first or last rendered line in the direction of travel (a composer recalls history
+    /// only from there). `Some(false)` with a selection; `None` outside such a handler.
+    pub fn input_at_visual_edge(&self) -> Option<bool> { self.input_at_visual_edge }
+
     /// Whether focus is on an element matching `key` or anywhere inside it (CSS `:focus-within`),
     /// as this event arrived (or after the transition inside [`El::on_focus_change`](crate::El::on_focus_change)
     /// and [`El::on_focus_within_change`](crate::El::on_focus_within_change)).

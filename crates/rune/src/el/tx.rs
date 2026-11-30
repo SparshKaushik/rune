@@ -61,6 +61,8 @@ pub struct Tx {
     pub(crate) focused: Option<String>,
     /// `Tx::focused_editable`.
     pub(crate) focused_editable: bool,
+    /// `Tx::input_at_visual_edge`.
+    pub(crate) input_at_visual_edge: Option<bool>,
     /// Full tree path of the focused element, for [`Tx::focus_within`].
     pub(crate) focused_path: Option<String>,
     /// Focused inline link id (when focus sits on a [`Link`](crate::Link)), for [`Tx::focus_within`].

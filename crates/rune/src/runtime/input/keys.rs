@@ -223,6 +223,18 @@ impl RuntimeCore {
         let Some((f, access)) = self.focused_input().and_then(|input| Some((input.key.clone()?, input.access.clone()))) else {
             return false;
         };
+        if matches!(ev.key, crate::Key::Up | crate::Key::Down) && ev.mods == crate::Mods::default() {
+            let down = ev.key == crate::Key::Down;
+            let caret = self.focused_input().map(|input| {
+                let (a, b) = input.edit.range();
+                (a == b).then(|| input.edit.display_selection_range(a, b).0)
+            });
+            one.input_at_visual_edge = match caret {
+                Some(Some(byte)) => self.focused_layout().map(|l| l.view().move_line_strict(byte, parley::Affinity::Downstream, down, None).is_none()),
+                Some(None) => Some(false),
+                None => None,
+            };
+        }
         let before = (!self.edit.caret_follow && self.edit.caret_follow_check.is_none()).then(|| {
             let path = self.kbd.focus.owned()?;
             Some(match access {
