@@ -201,7 +201,7 @@ impl Spelling {
         .unwrap_or(false)
     }
 
-    fn store(&mut self, paragraph: &str, bad: Box<[Range<u32>]>) {
+    pub(crate) fn store(&mut self, paragraph: &str, bad: Box<[Range<u32>]>) {
         if self.checked.len() >= MAX_PARAGRAPHS || self.bytes + paragraph.len() > MAX_BYTES {
             self.checked.clear();
             self.bytes = 0;

@@ -93,6 +93,8 @@ pub struct Tx {
     pub(crate) playground: Vec<crate::playground::Request>,
     /// `Tx::misspelling`.
     pub(crate) misspelling: Option<crate::spell::Misspelling>,
+    /// `Tx::edit_text`, run on their fields next frame.
+    pub(crate) text_commands: Vec<(String, crate::text_menu::TextCommand)>,
 }
 
 /// A change to the text selection a handler asked for, carried out after its commit.
@@ -287,6 +289,14 @@ impl Tx {
     /// checker's suggestions: Electron's `misspelledWord` and `dictionarySuggestions`.
     pub fn misspelling(&self) -> Option<&crate::spell::Misspelling> {
         self.misspelling.as_ref()
+    }
+
+    /// Runs `command` on the text field `field` (its path or key) next frame, focusing it
+    /// first, as the edit roles of an Electron menu act on the page: Cut, Copy and Select All as
+    /// their shortcuts would, Paste from the clipboard, and a spelling replacement as one undo
+    /// step. For a [`TextMenu`](crate::text_menu::TextMenu)'s items, after the menu has closed.
+    pub fn edit_text(&mut self, field: impl Into<String>, command: crate::text_menu::TextCommand) {
+        self.text_commands.push((field.into(), command));
     }
 
     /// Select bytes `range` of the [`El::selectable`] text named `key` (a key, path or key

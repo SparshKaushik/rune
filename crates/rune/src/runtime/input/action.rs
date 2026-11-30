@@ -53,6 +53,8 @@ pub(super) enum Action {
     FileDialog(u64, crate::file_dialog::FileDialogsResult),
     Focus(String, f32, f32),
     Blur,
+    /// `Tx::edit_text`: a command for this field.
+    TextCommand(String, crate::text_menu::TextCommand),
     /// What assistive technology asked of an element (`a11y/actions.rs`).
     A11y(String, A11yAct),
 }
@@ -199,6 +201,7 @@ pub(super) fn merge(tx: &mut Tx, one: Tx) {
     tx.minimize |= one.minimize;
     if one.title.is_some() { tx.title = one.title; }
     tx.playground.extend(one.playground);
+    tx.text_commands.extend(one.text_commands);
     tx.open_urls.extend(one.open_urls);
     tx.srgb_blend = one.srgb_blend.or(tx.srgb_blend);
     tx.font_smoothing = one.font_smoothing.or(tx.font_smoothing);
@@ -402,11 +405,19 @@ impl<S: 'static> Runtime<S> {
             Action::LinkSecondary(path, k, point) => self.secondary_press_link(&path, k, point, &mut one),
             Action::SecondaryPress(path, point) => {
                 let Some(n) = self.node(&path).filter(|n| !self.is_exiting(n.id)) else { return false };
-                let Some(f) = n.handlers.on_secondary_press.clone() else { return false };
+                let handler = n.handlers.on_secondary_press.clone();
+                let Some(i) = self.nodes.iter().position(|n| n.path == path) else { return false };
+                if handler.is_none() && !self.text_menu_field(i) { return false; }
                 log_event!(self, "secondary press {path}");
-                one.misspelling = self.misspelling_at(point.window_x, point.window_y);
-                f(states!(self), point, &mut one);
-                true
+                let misspelling = self.misspelling_at(point.window_x, point.window_y);
+                match handler {
+                    Some(f) => {
+                        one.misspelling = misspelling;
+                        f(states!(self), point, &mut one);
+                        true
+                    }
+                    None => self.open_text_menu(i, (point.window_x, point.window_y), misspelling, &mut one),
+                }
             }
             Action::Drag(path, mut d, button) | Action::DragRepeat(path, mut d, button) => {
                 let Some(f) = self.node(&path).and_then(|n| n.handlers.on_drag.clone()) else { return false };
@@ -496,6 +507,7 @@ impl<S: 'static> Runtime<S> {
                 true
             }
             Action::A11y(path, act) => self.run_a11y(path, act, &mut one),
+            Action::TextCommand(field, command) => self.run_text_command(&field, command, &mut one),
         };
         let live_only = std::mem::take(&mut one.live_only);
         if live_only && live_label.is_some() {

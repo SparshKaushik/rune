@@ -14,6 +14,7 @@ impl<S: 'static> App<S> {
         let playground = self.playground.take();
         let inset = if self.window_options.borderless { 0.0 } else { self.chrome.titlebar_inset() };
         let (on_focus, on_ime, modifier_keys, tab_visits_controls, srgb_blend) = (self.on_focus, self.on_ime, self.modifier_keys, self.tab_visits_controls, self.srgb_blend);
+        let on_text_menu = self.on_text_menu;
         let (spec, state, _) = self.into_parts(None);
         let mut rt = crate::tooling::runtime_for(&spec, state, size, env, std::sync::Arc::new(|| {}));
         if let Some(playground) = playground.filter(Playground::is_enabled) {
@@ -22,6 +23,7 @@ impl<S: 'static> App<S> {
         rt.set_titlebar_inset(inset);
         rt.on_focus = on_focus;
         rt.app_ime.hook = on_ime;
+        rt.on_text_menu = on_text_menu;
         rt.set_modifier_keys(modifier_keys);
         rt.set_tab_visits_controls(tab_visits_controls);
         rt.set_srgb_blend(srgb_blend);

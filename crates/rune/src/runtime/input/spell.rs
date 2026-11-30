@@ -56,16 +56,37 @@ impl<S: 'static> Runtime<S> {
         }
         let n = &self.nodes[i];
         let (input, layout) = (n.input.as_deref()?, n.text_layout.clone()?);
-        let access = input.access.clone()?;
-        let path = n.path.clone();
         let [lx, ly] = self.to_local(i, x, y);
-        let scroll = self.input_scroll.get(&path).copied().unwrap_or(0.0);
+        let scroll = self.input_scroll.get(&n.path).copied().unwrap_or(0.0);
         let s = self.env.scale;
         let (px, py) = (lx - n.inset[0] + scroll, ly - n.inset[1]);
         let cursor = crate::text::cursor_from_point(&layout, px * s, (py * s).clamp(0.0, (layout.height() - 1e-3).max(0.0)));
+        let at = input.edit.model_index(cursor.index());
+        self.take_misspelling(i, at)
+    }
+
+    /// The Menu key's or Shift+F10's [`Self::misspelling_at`]: the marked word at focused field
+    /// `i`'s caret, or the one its selection covers exactly. A wider selection is left alone.
+    pub(super) fn misspelling_at_caret(&mut self, i: usize) -> Option<Misspelling> {
+        let n = &self.nodes[i];
+        let e = &n.input.as_deref().filter(|input| on(input))?.edit;
+        let (a, b) = e.range();
+        if a != b && self.spelling.at(&n.path, &e.text, (a, b), e.focus) != Some(a..b) {
+            return None;
+        }
+        let at = e.focus;
+        self.take_misspelling(i, at)
+    }
+
+    /// Field `i`'s marked word at byte `at`, which it focuses the field and selects.
+    fn take_misspelling(&mut self, i: usize, at: usize) -> Option<Misspelling> {
+        let n = &self.nodes[i];
+        let input = n.input.as_deref()?;
+        let access = input.access.clone()?;
         let e = &input.edit;
-        let range = self.spelling.at(&path, &e.text, e.range(), e.model_index(cursor.index()))?;
+        let range = self.spelling.at(&n.path, &e.text, e.range(), at)?;
         let word = e.text[range.clone()].to_owned();
+        let path = n.path.clone();
         let suggestions = crate::spell::suggestions(&word);
         self.set_focus(Some(path), false);
         let edit = access(states!(self));

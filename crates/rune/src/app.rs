@@ -49,6 +49,7 @@ pub struct App<S: 'static> {
     pub(crate) on_close: Option<fn(&mut S, &mut Tx)>,
     pub(crate) on_focus: Option<fn(&mut S, bool, &mut Tx)>,
     pub(crate) on_ime: Option<fn(&mut S, &crate::Ime, &mut Tx) -> bool>,
+    pub(crate) on_text_menu: Option<fn(&mut S, &crate::text_menu::TextMenu, &mut Tx)>,
     pub(crate) on_reopen: Option<fn(&mut S, bool, &mut Tx) -> bool>,
     pub(crate) on_open_url: Option<crate::open_url::incoming::OnOpenUrl<S>>,
     pub(crate) shared: Arc<Shared<S>>,
@@ -92,6 +93,7 @@ impl<S: 'static> App<S> {
             on_close: None,
             on_focus: None,
             on_ime: None,
+            on_text_menu: None,
             on_reopen: None,
             on_open_url: None,
             shared,
@@ -235,6 +237,16 @@ impl<S: 'static> App<S> {
     /// is open, Return and Escape go to the input method, not `on_key`. Native windows only.
     pub fn on_ime(mut self, f: fn(&mut S, &crate::Ime, &mut Tx) -> bool) -> Self {
         self.on_ime = Some(f);
+        self
+    }
+
+    /// Hear a text field's context menu, as Electron's `context-menu` event for an editable
+    /// target: a right-click, the Menu key or Shift+F10 on any editable field without its own
+    /// `on_secondary_press`, which focuses it first. Draw the menu from the
+    /// [`TextMenu`](crate::text_menu::TextMenu) and run its items with
+    /// [`Tx::edit_text`](crate::Tx::edit_text). Without it, such a press opens nothing.
+    pub fn on_text_menu(mut self, f: fn(&mut S, &crate::text_menu::TextMenu, &mut Tx)) -> Self {
+        self.on_text_menu = Some(f);
         self
     }
 

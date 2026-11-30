@@ -254,6 +254,8 @@ impl<S> WindowSpec<S> {
     pub fn on_focus(mut self, f: fn(&mut S, bool, &mut crate::Tx)) -> Self { self.app = self.app.on_focus(f); self }
     /// This window's editor's input method events, like `App::on_ime`.
     pub fn on_ime(mut self, f: fn(&mut S, &crate::Ime, &mut crate::Tx) -> bool) -> Self { self.app = self.app.on_ime(f); self }
+    /// This window's text field context menus, like `App::on_text_menu`.
+    pub fn on_text_menu(mut self, f: fn(&mut S, &crate::text_menu::TextMenu, &mut crate::Tx)) -> Self { self.app = self.app.on_text_menu(f); self }
     /// This window's playground, like `App::playground`.
     pub fn playground(mut self, playground: crate::Playground<S>) -> Self { self.app = self.app.playground(playground); self }
     /// Runs when the app is reopened, like `App::on_reopen`.

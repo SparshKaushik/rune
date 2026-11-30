@@ -134,6 +134,8 @@ mod input_click;
 mod help;
 #[path = "runtime/input/spell.rs"]
 mod spell_check;
+#[path = "runtime/input/text_menu.rs"]
+mod text_menu_input;
 #[path = "runtime/scroll/edge.rs"]
 mod scroll_edge;
 #[path = "runtime/scroll/x.rs"]
@@ -404,6 +406,8 @@ pub struct Runtime<S: 'static> {
     pub wall_start: Option<crate::time::Instant>,
     /// Called for keys unhandled by the focused control; return true to consume it.
     pub on_key: Option<fn(&mut S, &KeyEvent, &mut Tx) -> bool>,
+    /// `App::on_text_menu`: a text field's context menu.
+    pub on_text_menu: Option<fn(&mut S, &crate::text_menu::TextMenu, &mut Tx)>,
     /// `AppSpec::on_wheel`: every scroll, before the elements hear it.
     pub on_wheel: Option<fn(&mut S, &crate::WheelWatch, &mut Tx)>,
     pub(crate) nodes: Vec<Node>,
@@ -833,6 +837,7 @@ impl<S: 'static> Runtime<S> {
             watch: Default::default(),
             wall_start: None,
             on_key: None,
+            on_text_menu: None,
             on_wheel: None,
             nodes: Vec::new(),
             spare_nodes: Vec::new(),

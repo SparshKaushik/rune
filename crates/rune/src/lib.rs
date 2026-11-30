@@ -52,6 +52,7 @@ pub mod runtime;
 pub mod shape;
 pub mod spell;
 pub mod text;
+pub mod text_menu;
 pub mod theme;
 pub mod time;
 pub mod tok;

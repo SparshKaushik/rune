@@ -13,7 +13,7 @@ impl<S: 'static> Runtime<S> {
         loop {
             let n = &self.nodes[index];
             if self.subtree_exiting(index) || !self.allowed(index) { break; }
-            if n.handlers.on_secondary_press.is_some() || self.secondary_link_at(index, x, y).is_some() { return Some(&n.path); }
+            if n.handlers.on_secondary_press.is_some() || self.secondary_link_at(index, x, y).is_some() || self.text_menu_field(index) { return Some(&n.path); }
             if text.is_none() && self.is_selectable(index) { text = Some(n.path.as_str()); }
             let Some(p) = n.parent else { break };
             index = p;
@@ -66,8 +66,10 @@ impl<S: 'static> Runtime<S> {
 
     /// The Menu key, or Shift+F10, that nothing before it took: the focused element's context
     /// menu. That is its focused link's `on_link_secondary`, else its own or its nearest
-    /// ancestor's `on_secondary_press`, at the bottom-left of the focused link or element, where
-    /// a menu opens below it as AppKit's and Windows' keyboard menus do.
+    /// ancestor's `on_secondary_press` (or, for a text field, `App::on_text_menu`), at the
+    /// bottom-left of the focused link or element, where a menu opens below it as AppKit's and
+    /// Windows' keyboard menus do. A misspelled word at a field's caret comes with it, as with
+    /// a right-click.
     pub(super) fn context_menu_key(&mut self, ev: &KeyEvent, tx: &mut Tx) -> bool {
         let m = ev.mods;
         let plain = !m.cmd && !m.ctrl && !m.alt && !m.logo;
@@ -79,6 +81,10 @@ impl<S: 'static> Runtime<S> {
         let Some(focused) = self.focused_index().filter(|&i| menu_key && self.can_focus(i)) else { return false };
         if self.focused_link_menu(focused, tx) { return true; }
         let [x, _, _, y] = self.drawn_box(focused);
+        if self.text_menu_field(focused) && self.allowed(focused) {
+            let misspelling = self.misspelling_at_caret(focused);
+            return self.open_text_menu(focused, (x, y), misspelling, tx);
+        }
         let mut index = focused;
         loop {
             let n = &self.nodes[index];
@@ -87,6 +93,7 @@ impl<S: 'static> Runtime<S> {
                 let path = n.path.clone();
                 let point = self.pointer_event(index, x, y);
                 log_event!(self, "secondary press {path}");
+                tx.misspelling = self.misspelling_at_caret(focused);
                 f(states!(self), point, tx);
                 return true;
             }
