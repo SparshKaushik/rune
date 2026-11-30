@@ -236,3 +236,12 @@ fn web_dom_input_classification_covers_every_user_input_kind() {
         assert!(!is_web_dom_input(kind), "web dom kind {kind:?} must not stamp arrival time");
     }
 }
+
+#[test]
+fn s5code_only_presses_keys_and_scrolling_count_as_activity() {
+    assert!(deliberate(Kind::Key, true) && !deliberate(Kind::Key, false), "a key going down, not up");
+    assert!(deliberate(Kind::Mouse, true), "a pointer press");
+    assert!(!deliberate(Kind::Mouse, false), "moving the pointer, or releasing a button");
+    assert!(deliberate(Kind::Wheel, false) && deliberate(Kind::Magnify, false));
+    assert!(!deliberate(Kind::Files, false), "a file dragged over the window");
+}

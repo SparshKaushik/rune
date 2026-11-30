@@ -251,7 +251,7 @@ pub use input::pointer_input::PointerGrab;
 pub use input::pointer_input::PointerInput;
 pub use input::pointer_input::PointerMode;
 pub use input::pointer_input::WheelDelta;
-pub use input::time::last_input;
+pub use input::time::{last_activity, last_input};
 pub use jump_list::JumpItem;
 pub use jump_list::JumpList;
 pub use jump_list::set_jump_list;

@@ -9,6 +9,7 @@ use crate::time::Instant;
 thread_local! {
     static CURRENT: Cell<Option<Instant>> = const { Cell::new(None) };
     static LAST: Cell<Option<Instant>> = const { Cell::new(None) };
+    static ACTIVE: Cell<Option<Instant>> = const { Cell::new(None) };
 }
 
 /// When this thread's windows last took an input event (a key, the pointer, a wheel, a touch,
@@ -16,6 +17,12 @@ thread_local! {
 /// `Tx::input_time`, so input dispatched after a frame is always later than that frame. `None`
 /// before any.
 pub fn last_input() -> Option<Instant> { LAST.with(Cell::get) }
+
+/// When this thread's windows last took deliberate input: a key or a pointer button going
+/// down, the wheel or a gesture, as a browser's `keydown`, `pointerdown` and `wheel`. Unlike
+/// [`last_input`], moving the pointer or releasing doesn't count, so an idle wait isn't held
+/// up by a hand resting on the mouse. `None` before any.
+pub fn last_activity() -> Option<Instant> { ACTIVE.with(Cell::get) }
 
 /// Records `at` as the latest live input dispatch time for [`last_input`].
 pub(crate) fn record_last(at: Instant) { LAST.with(|c| c.set(Some(at))); }
@@ -88,8 +95,32 @@ impl Kind {
 /// timestamp of the `NSEvent` AppKit is dispatching, when it is that kind of event; else now.
 pub(crate) fn arrived(event: &winit::event::WindowEvent) -> Option<Scope> {
     let kind = Kind::of(event)?;
-    LAST.with(|c| c.set(Some(crate::time::now())));
+    let now = crate::time::now();
+    LAST.with(|c| c.set(Some(now)));
+    if deliberate(kind, pressed(event)) {
+        ACTIVE.with(|c| c.set(Some(now)));
+    }
     Some(scope(Some(native(kind).unwrap_or_else(crate::time::now))))
+}
+
+/// A key or button going down, or text an input method committed.
+fn pressed(event: &winit::event::WindowEvent) -> bool {
+    use winit::event::{ElementState, Ime, WindowEvent as E};
+    match event {
+        E::KeyboardInput { event, .. } => event.state == ElementState::Pressed,
+        E::MouseInput { state, .. } => *state == ElementState::Pressed,
+        E::Ime(Ime::Commit(_)) => true,
+        _ => false,
+    }
+}
+
+/// [`last_activity`]'s input: presses, touches and scrolling, never pointer moves or releases.
+fn deliberate(kind: Kind, pressed: bool) -> bool {
+    match kind {
+        Kind::Key | Kind::Mouse => pressed,
+        Kind::Wheel | Kind::Touch | Kind::Magnify | Kind::Rotate | Kind::SmartMagnify => true,
+        Kind::Files => false,
+    }
 }
 
 #[cfg(target_os = "macos")]
