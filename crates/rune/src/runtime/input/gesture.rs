@@ -98,8 +98,9 @@ impl RuntimeCore {
     fn wheel_watch(&self, ev: WheelEvent) -> crate::WheelWatch {
         let scrolls_x = self.scroll_at_axis(ev.x, ev.y, true).is_some();
         let nodes = &self.tree.nodes;
+        let hit = (0..nodes.len()).rev().find(|&i| self.allowed(i) && self.node_contains(i, ev.x, ev.y));
         let in_dialog = self.active_modal().is_some()
-            || std::iter::successors(self.chain_start(ev.x, ev.y), |&i| nodes[i].parent).any(|i| matches!(nodes[i].role, "dialog" | "alertdialog"));
+            || std::iter::successors(hit, |&i| nodes[i].parent).any(|i| matches!(nodes[i].role, "dialog" | "alertdialog"));
         crate::WheelWatch { event: ev, scrolls_x, in_dialog }
     }
 
