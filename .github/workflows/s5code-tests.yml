@@ -1,0 +1,63 @@
+name: s5code tests
+
+# The tests of the library crates S5 Code pins from this branch, on each platform it ships.
+on:
+  push:
+    branches: [s5code/window-state]
+    paths-ignore:
+      - "site/**"
+      - "**.md"
+  workflow_dispatch:
+
+concurrency:
+  group: s5code-tests-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 90
+    defaults:
+      run:
+        shell: bash
+    env:
+      CARGO_TERM_COLOR: never
+    steps:
+      - uses: actions/checkout@v5
+
+      # Mesa's software Vulkan stands in for a GPU on the runner.
+      - name: System packages
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq build-essential pkg-config cmake libxkbcommon-dev libxkbcommon-x11-0 \
+            libvulkan1 mesa-vulkan-drivers libssl-dev libx11-dev libxcursor-dev libxrandr-dev libxi-dev \
+            libwayland-dev libfontconfig-dev
+
+      - name: Install Rust
+        run: |
+          rustup toolchain install stable --profile minimal
+          rustup default stable
+
+      - name: Cache cargo
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            target
+          key: s5code-tests-${{ runner.os }}-${{ hashFiles('Cargo.lock') }}
+          restore-keys: s5code-tests-${{ runner.os }}-
+
+      - name: Test
+        run: |
+          cargo test --locked --no-fail-fast --features rune-kit/markdown \
+            -p rune -p rune-ref -p rune-motion -p rune-staging -p rune-kit -p rune-fx -p rune-light -p procwatch \
+            -p rune-register -p rune-knobs -p rune-mac -p rune-mermaid -p rune-perf -p rune-taffy
