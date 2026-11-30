@@ -9,9 +9,10 @@ on:
       - "**.md"
   workflow_dispatch:
 
+# Several agents push here; a run finishes and only the newest push waits behind it.
 concurrency:
   group: s5code-tests-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 permissions:
   contents: read
