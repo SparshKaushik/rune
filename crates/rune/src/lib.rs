@@ -238,7 +238,7 @@ pub use input::canvas_input::GesturePhase;
 pub use input::canvas_input::MagnifyEvent;
 pub use input::canvas_input::PointerButton;
 pub use input::canvas_input::RotateEvent;
-pub use input::canvas_input::WheelEvent;
+pub use input::canvas_input::{WheelEvent, WheelWatch};
 pub use input::chord::Chord;
 pub use input::chord::ChordError;
 pub use input::chord::ChordKey;

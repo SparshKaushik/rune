@@ -59,6 +59,8 @@ pub(in crate::runtime) enum Action {
     /// innermost first, with the gesture's own axis policy: whether the platform reported its
     /// phases (`runtime/input/gesture.rs`).
     Wheel { gesture: crate::machine::Attempt, chain: Option<Vec<String>>, ev: crate::WheelEvent, phased: bool },
+    /// `AppSpec::on_wheel` watching a wheel event ahead of the elements under the pointer.
+    AppWheel(crate::WheelWatch),
     /// A non-modal scrim's `El::wheel_dismiss_below` dismissal on an outside wheel.
     ScrimWheelDismiss(String),
     /// An outside wheel that dismissed a modal (`El::modal_wheel_outside`) or non-modal scrim
@@ -582,6 +584,7 @@ impl RuntimeCore {
             Action::KeyUp(ev) => self.route_key_up(app, &ev, &mut one),
             Action::Wheel { gesture, chain, ev, phased } => self.run_wheel(app, gesture, chain, ev, phased, &mut one),
             Action::WheelRepost(repost) => self.run_wheel_repost(app, repost, &mut one),
+            Action::AppWheel(watch) => app.on_wheel(&watch, &mut one),
             Action::Gesture(chain, gesture) => self.run_gesture(app, chain, gesture, &mut one),
             Action::Ime(ev) => self.run_ime(app, ev, &mut one),
             Action::FinishIme { reset_ime } => self.finish_ime(app, &mut one, reset_ime),

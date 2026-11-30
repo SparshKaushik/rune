@@ -36,6 +36,8 @@ pub(crate) struct ScrollTables {
     wheel_glide: bool,
     /// Optional override for window points scrolled per mouse-wheel line/notch (`None` = platform default).
     wheel_line: Option<f32>,
+    /// `AppSpec::on_wheel` is set, so each wheel event queues an `Action::AppWheel` first.
+    pub(crate) app_watches_wheel: bool,
 }
 
 impl ScrollTables {
@@ -52,6 +54,7 @@ impl ScrollTables {
             wheel_lock: Default::default(),
             wheel_glide: true,
             wheel_line: None,
+            app_watches_wheel: false,
         }
     }
 

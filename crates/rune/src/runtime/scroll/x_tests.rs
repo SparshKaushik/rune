@@ -371,3 +371,24 @@ fn shift_turns_only_a_purely_vertical_wheel() {
     assert_eq!(wheel_delta(trackpad, 2.0, true), (-4.0, 10.0), "a delta with a horizontal part stays as it is");
     assert!(SHIFT_TURNS_WHEEL != cfg!(target_os = "macos"));
 }
+
+#[test]
+fn s5code_on_wheel_watches_every_scroll_before_the_elements() {
+    use crate::{WheelEvent, WheelWatch};
+    fn view(_: &Vec<WheelWatch>, _: &mut Cx<Vec<WheelWatch>>) -> El {
+        crate::col().size(200.0, 300.0)
+            .child(crate::col().key("x").size(200.0, 100.0).scroll_x().child(crate::el().w(1000.0).h(100.0)))
+            .child(crate::col().key("dlg").role("dialog").size(200.0, 100.0))
+            .child(crate::el().size(200.0, 100.0))
+    }
+    let mut rt = Runtime::new(Vec::new(), view, (200.0, 300.0), Env::default());
+    rt.hooks.on_wheel = Some(|seen, w, _| seen.push(*w));
+    rt.scroll.app_watches_wheel = true;
+    rt.frame(0.0);
+    for y in [50.0, 150.0, 250.0] {
+        rt.wheel_event(WheelEvent::new(-4.0, 0.0).at(100.0, y));
+    }
+    rt.frame(1.0 / 60.0);
+    let seen: Vec<_> = rt.state.iter().map(|w| (w.event.y, w.scrolls_x, w.in_dialog)).collect();
+    assert_eq!(seen, [(50.0, true, false), (150.0, false, true), (250.0, false, false)]);
+}

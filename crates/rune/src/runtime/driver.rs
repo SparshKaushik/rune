@@ -59,6 +59,7 @@ pub(crate) trait AppDriver: ViewDriver {
     fn on_focus(&mut self, focused: bool, tx: &mut Tx);
     fn has_on_mods(&self) -> bool;
     fn on_mods(&mut self, mods: crate::Mods, tx: &mut Tx) -> bool;
+    fn on_wheel(&mut self, watch: &crate::WheelWatch, tx: &mut Tx) -> bool;
     fn has_on_visibility(&self) -> bool;
     fn on_visibility(&mut self, visible: bool, tx: &mut Tx);
     fn has_on_ime(&self) -> bool;
@@ -79,6 +80,7 @@ pub(crate) struct RuntimeHooks<S: 'static> {
     pub(crate) view: fn(&S, &mut Cx<S>) -> El,
     pub(crate) on_focus: Option<fn(&mut S, bool, &mut Tx)>,
     pub(crate) on_mods: Option<fn(&mut S, crate::Mods, &mut Tx)>,
+    pub(crate) on_wheel: Option<fn(&mut S, &crate::WheelWatch, &mut Tx)>,
     pub(crate) on_visibility: Option<fn(&mut S, bool, &mut Tx)>,
     pub(crate) on_ime: Option<fn(&mut S, &Ime, &mut Tx) -> bool>,
     pub(crate) on_field_menu: Option<fn(&mut S, crate::FieldMenuRequest, &mut Tx)>,
@@ -92,6 +94,7 @@ impl<S: 'static> RuntimeHooks<S> {
             view,
             on_focus: None,
             on_mods: None,
+            on_wheel: None,
             on_visibility: None,
             on_ime: None,
             on_field_menu: None,
@@ -205,6 +208,17 @@ impl<S: 'static> AppDriver for AppRefMut<'_, S> {
         };
         let Some(state) = state else { return false };
         app_call!(f, state, mods, tx);
+        true
+    }
+
+    fn on_wheel(&mut self, watch: &crate::WheelWatch, tx: &mut Tx) -> bool {
+        let Some(f) = self.hooks.on_wheel else { return false };
+        let state = match &mut self.hooks.playground {
+            Some(playground) => playground.key_state(self.state),
+            None => Some(&mut *self.state),
+        };
+        let Some(state) = state else { return false };
+        app_call!(f, state, watch, tx);
         true
     }
 

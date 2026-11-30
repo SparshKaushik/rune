@@ -66,6 +66,10 @@ impl RuntimeCore {
         if !self.pointer.is_touch_input() {
             self.sync_primary_pointer(cx::PrimaryPointer::Hover);
         }
+        if self.scroll.app_watches_wheel {
+            let watch = self.wheel_watch(ev);
+            self.frame.queue.push(Action::AppWheel(watch));
+        }
         if ev.phase == GesturePhase::Began { self.wheel_began(); }
         let moved = ev.dx != 0.0 || ev.dy != 0.0;
         if moved {
@@ -88,6 +92,15 @@ impl RuntimeCore {
             }
         }
         if ev.phase == GesturePhase::Ended { self.wheel_ended(); }
+    }
+
+    /// What `AppSpec::on_wheel` hears of `ev`, from the tree under the pointer now.
+    fn wheel_watch(&self, ev: WheelEvent) -> crate::WheelWatch {
+        let scrolls_x = self.scroll_at_axis(ev.x, ev.y, true).is_some();
+        let nodes = &self.tree.nodes;
+        let in_dialog = self.active_modal().is_some()
+            || std::iter::successors(self.chain_start(ev.x, ev.y), |&i| nodes[i].parent).any(|i| matches!(nodes[i].role, "dialog" | "alertdialog"));
+        crate::WheelWatch { event: ev, scrolls_x, in_dialog }
     }
 
     /// Dismisses an active modal ([`crate::El::modal_wheel_outside`]) or non-modal scrim
