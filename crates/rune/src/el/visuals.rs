@@ -414,6 +414,14 @@ impl El {
         self.vis.cold_mut().hover_alone = true;
         self
     }
+    /// Lets presses, hover and press visuals reach `left`, `top`, `right` and `bottom` points past
+    /// the element's edges while it paints only its own box: a small face in a larger button,
+    /// as a native caption button's hit box spans its title bar's height. Clipping by the
+    /// elements around it still applies.
+    pub fn hit_outset(mut self, left: f32, top: f32, right: f32, bottom: f32) -> Self {
+        self.vis.cold_mut().hit_outset = [left, top, right, bottom].map(|v| v.max(0.0));
+        self
+    }
     /// Wall-clock opacity loop, using the shared loop engine and host wake deadline.
     pub fn cycle(self, c: Cycle) -> Self {
         self.looping(rune_motion::LoopSpec::cycle(c))

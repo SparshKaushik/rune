@@ -446,3 +446,27 @@ fn the_maximize_button_reports_where_it_draws_until_it_goes() {
     rt.frame(0.0);
     assert_eq!(rt.maximize_button(), None);
 }
+
+#[test]
+fn a_hit_outset_hovers_and_presses_past_the_painted_box() {
+    struct State { pressed: u32, hovered: u32 }
+    fn view(_: &State, _: &mut Cx<State>) -> El {
+        el().size(200.0, 40.0).window_drag()
+            .child(el().size(24.0, 24.0).pin(Some(100.0), Some(8.0), None, None).hit_outset(1.0, 8.0, 0.0, 8.0).window_maximize()
+                .on_hover(|s: &mut State| s.hovered += 1).on_press(|s: &mut State| s.pressed += 1))
+    }
+    let mut rt = Runtime::new(State { pressed: 0, hovered: 0 }, view, (200.0, 100.0), Env::new(true, 1.0));
+    rt.frame(0.0);
+    assert_eq!(rt.maximize_button(), Some([99.0, 0.0, 124.0, 40.0]), "snap layouts cover the whole hit box");
+    for (x, y, on) in [(112.0, 20.0, true), (99.5, 1.0, true), (123.5, 39.0, true), (98.5, 20.0, false), (124.5, 20.0, false)] {
+        let before = (rt.state.pressed, rt.state.hovered);
+        rt.pointer_move(x, y);
+        rt.pointer_down(x, y);
+        assert_eq!(rt.take_titlebar_action() == Some(TitlebarAction::Drag), !on, "the drag region gets only what the box leaves, at {x}, {y}");
+        rt.pointer_up(x, y);
+        rt.frame(1.0 / 120.0);
+        assert_eq!((rt.state.pressed - before.0, rt.state.hovered - before.1), (u32::from(on), u32::from(on)), "at {x}, {y}");
+        rt.pointer_move(150.0, 90.0);
+        rt.frame(2.0 / 120.0);
+    }
+}

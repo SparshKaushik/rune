@@ -105,7 +105,7 @@ impl<S: 'static> Runtime<S> {
             let [ux, uy] = t.unturn([x * s, y * s]).map(|v| v / s);
             return contains(shown, ux, uy);
         }
-        let r = self.drawn_edges(i);
+        let r = outset(self.drawn_edges(i), self.nodes[i].vis.hit_outset);
         let c = self.nodes[i].parent.and_then(|p| self.inh_scratch.get(p)).map_or(NO_CLIP, |h| h.clip).map(|v| v / self.env.scale);
         let shown = intersect(r, c);
         contains(shown, x, y)
@@ -209,6 +209,7 @@ impl<S: 'static> Runtime<S> {
                 [ax + (rect_pt[0] - ax) / press_k, ay + (rect_pt[1] - ay) / press_k,
                     ax + (rect_pt[2] - ax) / press_k, ay + (rect_pt[3] - ay) / press_k]
             } else { rect_pt };
+            let rect_pt = outset(rect_pt, n.vis.hit_outset);
             let cr = [
                 rect_pt[0].max(c[0] / s),
                 rect_pt[1].max(c[1] / s),
@@ -240,4 +241,9 @@ impl<S: 'static> Runtime<S> {
             self.push_drop_hit(i, r, hits_before);
         }
     }
+}
+
+/// `r` (x0, y0, x1, y1) grown by `El::hit_outset`'s left, top, right and bottom.
+fn outset(r: [f32; 4], o: [f32; 4]) -> [f32; 4] {
+    [r[0] - o[0], r[1] - o[1], r[2] + o[2], r[3] + o[3]]
 }
