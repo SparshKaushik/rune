@@ -210,7 +210,10 @@ impl<S: 'static> Runtime<S> {
                 let n = &self.nodes[i];
                 n.handlers.gestures.as_ref().is_some_and(|g| g.buttons & button.bit() != 0) && (n.handlers.on_press.is_some() || n.handlers.on_drag.is_some())
             });
-        let Some(i) = target else { return };
+        let Some(i) = target else {
+            if matches!(button, PointerButton::Middle) && self.on_drag_region(x, y) { self.titlebar.press_middle(); }
+            return;
+        };
         let n = &self.nodes[i];
         let r = n.target;
         let [lx, ly] = self.to_local(i, x, y);

@@ -37,6 +37,11 @@ impl Titlebar {
         self.action = Some(TitlebarAction::Menu);
     }
 
+    /// A middle-click on a `.window_drag()` region that nothing inside it takes.
+    pub(super) fn press_middle(&mut self) {
+        self.action = Some(TitlebarAction::MiddleClick);
+    }
+
     pub(super) fn clear(&mut self) {
         self.last_press = None;
     }

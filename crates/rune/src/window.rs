@@ -728,11 +728,32 @@ fn window_menu(window: &Window, x: f32, y: f32, pressed: bool) {
     }
 }
 
-fn titlebar_double_click(window: &Window) {
+fn titlebar_double_click(window: &Window, x: f32, y: f32) {
     #[cfg(target_os = "macos")]
-    mac::titlebar_double_click(window);
+    {
+        let _ = (x, y);
+        mac::titlebar_double_click(window);
+    }
     #[cfg(not(target_os = "macos"))]
-    window.set_maximized(!window.is_maximized());
+    frame_action(window, crate::tooling::frame_actions().double_click, x, y, true);
+}
+
+/// Carries out a click's [`FrameAction`](crate::FrameAction). The window menu opens on the
+/// press or the release, whichever the platform needs (`window_menu`); the rest act on the
+/// press, as Chromium's do.
+fn frame_action(window: &Window, action: crate::FrameAction, x: f32, y: f32, pressed: bool) {
+    use crate::FrameAction as A;
+    match action {
+        A::Menu => window_menu(window, x, y, pressed),
+        _ if !pressed => {}
+        A::None => {}
+        A::ToggleMaximize => window.set_maximized(!window.is_maximized()),
+        A::Minimize => window.set_minimized(true),
+        A::Lower => {
+            #[cfg(all(unix, not(target_os = "macos"), not(target_os = "ios"), not(target_os = "android")))]
+            let _ = crate::platform::x11::window_menu::lower(window);
+        }
+    }
 }
 
 pub(crate) fn pointer_button(button: MouseButton) -> crate::PointerButton {

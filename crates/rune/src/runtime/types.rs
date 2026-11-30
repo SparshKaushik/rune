@@ -441,8 +441,11 @@ pub enum TitlebarAction {
     Drag,
     /// The titlebar double-click action (zoom, minimise or nothing, per system setting).
     DoubleClick,
-    /// A right-click on a drag region: the window's menu, as a title bar's right-click opens it.
+    /// A right-click on a drag region: the right-click [`FrameAction`](crate::FrameAction),
+    /// the window's menu unless the desktop says otherwise.
     Menu,
+    /// A middle-click on a drag region: the middle-click [`FrameAction`](crate::FrameAction).
+    MiddleClick,
 }
 
 #[derive(Clone, Copy, Debug, Default)]

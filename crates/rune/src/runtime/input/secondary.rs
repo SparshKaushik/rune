@@ -22,7 +22,7 @@ impl<S: 'static> Runtime<S> {
     }
 
     /// Whether (x, y) is on a `.window_drag()` region rather than on something inside it.
-    fn on_drag_region(&self, x: f32, y: f32) -> bool {
+    pub(super) fn on_drag_region(&self, x: f32, y: f32) -> bool {
         self.primary_target(x, y).is_some_and(|i| self.nodes[i].window_drag)
     }
 

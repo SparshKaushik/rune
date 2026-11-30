@@ -356,7 +356,7 @@ fn presses_on_a_window_drag_region_move_the_window_but_not_its_buttons() {
 }
 
 #[test]
-fn a_right_click_on_a_window_drag_region_asks_for_the_window_menu() {
+fn right_and_middle_clicks_on_a_window_drag_region_ask_for_their_frame_actions() {
     fn view(_: &(), _: &mut Cx<()>) -> El {
         col().size(200.0, 200.0)
             .child(crate::el::row().size(200.0, 40.0).window_drag()
@@ -366,12 +366,17 @@ fn a_right_click_on_a_window_drag_region_asks_for_the_window_menu() {
     }
     let mut rt = Runtime::new((), view, (200.0, 200.0), Env::new(true, 1.0));
     rt.frame(0.0);
-    for (x, y, menu) in [(150.0, 20.0, true), (20.0, 20.0, false), (60.0, 20.0, false), (100.0, 60.0, false)] {
+    // The second element takes only right-clicks, so a middle-click there falls to the region.
+    for (x, y, menu, middle) in [(150.0, 20.0, true, true), (20.0, 20.0, false, false), (60.0, 20.0, false, true), (100.0, 60.0, false, false)] {
         rt.pointer_move(x, y);
         rt.secondary_down(x, y);
         assert_eq!(rt.take_titlebar_action() == Some(TitlebarAction::Menu), menu, "press at {x}, {y}");
         rt.secondary_up(x, y);
         assert_eq!(rt.take_titlebar_action() == Some(TitlebarAction::Menu), menu, "release at {x}, {y}");
+        rt.button_down(x, y, crate::PointerButton::Middle);
+        assert_eq!(rt.take_titlebar_action() == Some(TitlebarAction::MiddleClick), middle, "middle press at {x}, {y}");
+        rt.button_up(x, y, crate::PointerButton::Middle);
+        assert!(rt.take_titlebar_action().is_none(), "the release asks nothing");
     }
 }
 

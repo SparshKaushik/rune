@@ -485,11 +485,11 @@ impl<S: 'static> Host<S> {
                                 Some(TitlebarAction::Drag) => {
                                     let _ = l.window.drag_window();
                                 }
-                                Some(TitlebarAction::DoubleClick) => titlebar_double_click(&l.window),
+                                Some(TitlebarAction::DoubleClick) => titlebar_double_click(&l.window, x, y),
                                 Some(TitlebarAction::Resize(edge)) => {
                                     let _ = l.window.drag_resize_window(resize_direction(edge));
                                 }
-                                Some(TitlebarAction::Menu) | None => {}
+                                Some(TitlebarAction::Menu | TitlebarAction::MiddleClick) | None => {}
                             }
                         }
                         (ElementState::Released, false) => rt.pointer_up(x, y),
@@ -505,7 +505,7 @@ impl<S: 'static> Host<S> {
                         ElementState::Released => rt.secondary_up(x, y),
                     }
                     if rt.take_titlebar_action() == Some(TitlebarAction::Menu) {
-                        window_menu(&l.window, x, y, state == ElementState::Pressed);
+                        frame_action(&l.window, crate::tooling::frame_actions().right_click, x, y, state == ElementState::Pressed);
                     }
                 }
                 l.window.request_redraw();
@@ -515,6 +515,9 @@ impl<S: 'static> Host<S> {
                     match state {
                         ElementState::Pressed => rt.button_down(x, y, pointer_button(button)),
                         ElementState::Released => rt.button_up(x, y, pointer_button(button)),
+                    }
+                    if rt.take_titlebar_action() == Some(TitlebarAction::MiddleClick) {
+                        frame_action(&l.window, crate::tooling::frame_actions().middle_click, x, y, true);
                     }
                 }
                 l.window.request_redraw();

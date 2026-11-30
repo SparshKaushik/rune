@@ -136,6 +136,51 @@ pub(crate) fn set_custom_caption(on: bool) {
     CUSTOM_CAPTION.store(on, std::sync::atomic::Ordering::Relaxed);
 }
 
+/// What a click on a window's `.window_drag()` region does besides dragging it, on Windows and
+/// Linux: Chromium's `WindowFrameAction`. macOS follows its own double-click setting.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum FrameAction {
+    None,
+    ToggleMaximize,
+    Minimize,
+    /// Below the other windows (X11 only; Wayland has no way to ask).
+    Lower,
+    /// The window manager's window menu.
+    Menu,
+}
+
+/// The [`FrameAction`] of each click, which Linux desktops let people choose.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct FrameActions {
+    pub double_click: FrameAction,
+    pub middle_click: FrameAction,
+    pub right_click: FrameAction,
+}
+
+impl FrameActions {
+    /// Chromium's defaults: a double-click toggles maximize, a middle-click does nothing and a
+    /// right-click opens the window menu.
+    pub const DEFAULT: FrameActions = FrameActions { double_click: FrameAction::ToggleMaximize, middle_click: FrameAction::None, right_click: FrameAction::Menu };
+}
+
+impl Default for FrameActions {
+    fn default() -> Self {
+        FrameActions::DEFAULT
+    }
+}
+
+static FRAME_ACTIONS: std::sync::Mutex<FrameActions> = std::sync::Mutex::new(FrameActions::DEFAULT);
+
+/// Sets what clicks on drag regions do from now on, as the desktop's titlebar settings say.
+pub fn set_frame_actions(actions: FrameActions) {
+    *FRAME_ACTIONS.lock().unwrap_or_else(std::sync::PoisonError::into_inner) = actions;
+}
+
+#[cfg_attr(any(target_os = "macos", target_arch = "wasm32"), allow(dead_code))]
+pub(crate) fn frame_actions() -> FrameActions {
+    *FRAME_ACTIONS.lock().unwrap_or_else(std::sync::PoisonError::into_inner)
+}
+
 static EXTRA: std::sync::OnceLock<Vec<String>> = std::sync::OnceLock::new();
 static APP_ID: std::sync::OnceLock<&'static str> = std::sync::OnceLock::new();
 
