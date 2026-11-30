@@ -252,6 +252,9 @@ impl<S: 'static> Host<S> {
                 }
             }
             WindowEvent::Resized(size) => {
+                // Before the new viewport lays the app out around the margin.
+                #[cfg(all(unix, not(target_os = "macos"), not(target_os = "ios"), not(target_os = "android")))]
+                if let Some(frame) = &mut l.native.frame && frame.sync(&l.window) { rt.invalidate(); l.window.request_redraw(); }
                 rt.set_titlebar_inset(place_chrome(&l.window, chrome));
                 let was_live = rt.live_visible();
                 rt.set_live_visible(l.visible && !l.occluded && size.width > 0 && size.height > 0 && !l.minimized());
@@ -290,6 +293,8 @@ impl<S: 'static> Host<S> {
             WindowEvent::ScaleFactorChanged { scale_factor, .. } => {
                 #[cfg(target_os = "macos")]
                 if let Some(shadow) = &l.native.shadow { shadow.redraw(); }
+                #[cfg(all(unix, not(target_os = "macos"), not(target_os = "ios"), not(target_os = "android")))]
+                if let Some(frame) = &mut l.native.frame && frame.sync(&l.window) { rt.invalidate(); l.window.request_redraw(); }
                 let scale = scale_factor as f32;
                 let size = l.window.inner_size();
                 // Still the old scale's size: Windows resizes the window after this event.

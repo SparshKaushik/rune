@@ -88,10 +88,58 @@ pub struct Chrome {
     /// only along the top there. [`custom_caption`] says whether the open window has it. macOS
     /// ignores it.
     pub caption: bool,
+    /// Linux, with `caption`: a transparent margin around the content, as Chromium gives
+    /// Electron's frameless windows, where the app draws the window's shadow and its resize
+    /// edges ([`client_frame_margin`]). Only on X11 under a compositing manager; none while the
+    /// window is maximized, full screen or tiled. Wayland keeps none: winit makes the whole
+    /// surface the window's geometry.
+    pub client_frame: Option<ClientFrame>,
+}
+
+/// A [`Chrome::client_frame`]: Chromium's `GetRestoredFrameBorderInsetsLinux`.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct ClientFrame {
+    /// The margin's left, top, right and bottom, in points.
+    pub insets: [f32; 4],
+    /// How far past the content the margin takes the pointer; beyond it, clicks reach the
+    /// windows below.
+    pub input: f32,
+}
+
+#[cfg_attr(not(all(unix, not(target_os = "macos"), not(target_os = "ios"), not(target_os = "android"))), allow(dead_code))]
+impl ClientFrame {
+    /// The margin in whole physical pixels at `scale`: left, top, right, bottom.
+    pub(crate) fn pixels(self, scale: f64) -> [u32; 4] {
+        self.insets.map(|v| (f64::from(v) * scale).round().max(0.0) as u32)
+    }
+
+    /// The part of a `size` window, in physical pixels, that takes the pointer: x, y, w, h.
+    pub(crate) fn input_rect(self, size: (u32, u32), scale: f64) -> [i32; 4] {
+        let [l, t, r, b] = self.pixels(scale).map(|v| v as i32);
+        let input = (f64::from(self.input) * scale).round() as i32;
+        let (x, y) = ((l - input).max(0), (t - input).max(0));
+        let right = (size.0 as i32 - (r - input).max(0)).max(x);
+        let bottom = (size.1 as i32 - (b - input).max(0)).max(y);
+        [x, y, right - x, bottom - y]
+    }
+}
+
+static CLIENT_FRAME: std::sync::Mutex<[f32; 4]> = std::sync::Mutex::new([0.0; 4]);
+
+/// The open window's [`Chrome::client_frame`] margin now, left, top, right and bottom in
+/// points: zeros without one, or while maximized, full screen or tiled.
+pub fn client_frame_margin() -> [f32; 4] {
+    *CLIENT_FRAME.lock().unwrap_or_else(|e| e.into_inner())
+}
+
+/// Whether the margin changed.
+pub(crate) fn set_client_frame_margin(margin: [f32; 4]) -> bool {
+    let mut current = CLIENT_FRAME.lock().unwrap_or_else(|e| e.into_inner());
+    std::mem::replace(&mut *current, margin) != margin
 }
 
 impl Chrome {
-    pub const DEFAULT: Chrome = Chrome { full_size_content: true, traffic_lights: None, drag_regions: false, caption: false };
+    pub const DEFAULT: Chrome = Chrome { full_size_content: true, traffic_lights: None, drag_regions: false, caption: false, client_frame: None };
     /// Headless `--chrome` overlay and checks: macOS 26 draws 14 pt buttons on a 23 pt pitch.
     pub const TRAFFIC_LIGHT: f32 = 14.0;
     pub const TRAFFIC_PITCH: f32 = 23.0;

@@ -37,6 +37,8 @@ pub struct Args {
     /// Draw where macOS will put the traffic lights over headless frames, and report elements
     /// that overlap them.
     pub chrome_overlay: bool,
+    /// Render with the app's `Chrome::client_frame` margin, as on X11 under a compositor.
+    pub client_frame: bool,
     /// Stream the dumped frames into ffmpeg, which writes this video.
     pub(crate) video: Option<PathBuf>,
     /// How long to dump frames for, when `frames` isn't given.
@@ -178,6 +180,7 @@ impl Args {
                 "--window" => a.window = Some(val(&mut i)),
                 "--list-windows" => a.list_windows = true,
                 "--chrome" => a.chrome_overlay = true,
+                "--client-frame" => a.client_frame = true,
                 "-h" | "--help" => {
                     eprintln!("{HELP}");
                     std::process::exit(0);
@@ -265,6 +268,7 @@ const HELP: &str = "usage: <app> [window]
   --window KEY         select a window for headless tools (run_windows, App::window)
   --list-windows       list window keys using a deterministic virtual display
   --chrome              draw where macOS puts the traffic lights; list elements overlapping them
+  --client-frame        render the Linux client frame's transparent margin (Chrome::client_frame)
   other arguments are passed to the app (rune::tooling::extra_args)";
 
 pub(crate) fn die(msg: &str) -> ! {

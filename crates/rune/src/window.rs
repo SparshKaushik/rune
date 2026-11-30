@@ -824,6 +824,20 @@ impl<S: 'static> Host<S> {
             { attrs = winit::platform::windows::WindowAttributesExtWindows::with_undecorated_shadow(attrs, true); }
             crate::tooling::set_custom_caption(true);
         }
+        // A client frame's shadow needs a translucent window; the margin grows it around the
+        // content's size and limits.
+        #[cfg(all(unix, not(target_os = "macos"), not(target_os = "ios"), not(target_os = "android")))]
+        let client_frame = chrome.client_frame
+            .filter(|_| caption && !is_wayland(event_loop) && crate::platform::x11::client_frame::compositing());
+        #[cfg(all(unix, not(target_os = "macos"), not(target_os = "ios"), not(target_os = "android")))]
+        if let Some(frame) = client_frame {
+            self.options.transparent = true;
+            let [l, t, r, b] = frame.insets;
+            let grow = |(w, h): (f32, f32)| LogicalSize::new(w + l + r, h + t + b);
+            let (min, max) = self.options.size_limits(self.spec.min_size);
+            attrs = attrs.with_transparent(true).with_inner_size(grow(size)).with_min_inner_size(grow(min));
+            if let Some(max) = max { attrs = attrs.with_max_inner_size(grow(max)); }
+        }
         #[cfg(target_os = "macos")]
         if !self.options.borderless && chrome.full_size_content {
             use winit::platform::macos::WindowAttributesExtMacOS;
@@ -834,6 +848,13 @@ impl<S: 'static> Host<S> {
         #[cfg(target_os = "windows")]
         let attrs = attrs.with_visible(false);
         let window = Arc::new(event_loop.create_window(attrs).map_err(|e| e.to_string())?);
+        #[cfg(all(unix, not(target_os = "macos"), not(target_os = "ios"), not(target_os = "android")))]
+        let mut frame = client_frame.and_then(|f| crate::platform::x11::client_frame::Frame::new(&window, f));
+        #[cfg(all(unix, not(target_os = "macos"), not(target_os = "ios"), not(target_os = "android")))]
+        match frame.as_mut() {
+            Some(frame) => { frame.sync(&window); }
+            None => { crate::tooling::set_client_frame_margin([0.0; 4]); }
+        }
         #[cfg(target_os = "windows")]
         crate::platform::win32::follow_suggested_rect(&window);
         #[cfg(target_os = "windows")]
@@ -988,7 +1009,9 @@ impl<S: 'static> Host<S> {
         cloak.extend(Instant::now() + win::READY_FALLBACK);
         #[cfg(target_os = "windows")]
         let native = Native { cloak, caption: caption.then(|| crate::platform::win32::Caption::new(&window)).flatten() };
-        #[cfg(not(any(target_os = "macos", target_os = "windows")))]
+        #[cfg(all(unix, not(target_os = "macos"), not(target_os = "ios"), not(target_os = "android")))]
+        let native = Native { frame, ..Native::default() };
+        #[cfg(not(any(target_os = "macos", target_os = "windows", all(unix, not(target_os = "ios"), not(target_os = "android")))))]
         let native = Native::default();
         self.win = Some(Win {
             a11y,

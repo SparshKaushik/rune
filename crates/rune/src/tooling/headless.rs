@@ -77,6 +77,12 @@ pub(crate) fn headless_configured<S: 'static>(mut app: crate::app::App<S>, args:
     let timeline = Timeline::of(&args, &script).unwrap_or_else(|e| die(&e));
     let scale = args.scale.unwrap_or(2.0);
     let size = args.size.unwrap_or(app.spec.size);
+    let client_frame = app.chrome.client_frame
+        .filter(|_| args.client_frame && crate::tooling::takes_caption(chrome, app.window_options.borderless));
+    crate::tooling::set_client_frame_margin(client_frame.map_or([0.0; 4], |f| f.insets));
+    let [l, t, r, b] = client_frame.map_or([0.0; 4], |f| f.insets);
+    let size = (size.0 + l + r, size.1 + t + b);
+    let transparent = transparent || client_frame.is_some();
     // Check the encoder before app initialization or GPU work.
     let mut writer = crate::tooling::record::Writer::new(((size.0 * scale).round() as u32, (size.1 * scale).round() as u32));
     if let Some(path) = &args.video {

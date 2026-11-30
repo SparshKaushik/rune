@@ -308,7 +308,7 @@ pub use tok::OpticalSize;
 pub use tok::TextStyle;
 pub use tooling::AppSpec;
 pub use tooling::Chrome;
-pub use tooling::{FrameAction, FrameActions, custom_caption, set_frame_actions};
+pub use tooling::{ClientFrame, FrameAction, FrameActions, client_frame_margin, custom_caption, set_frame_actions};
 pub use tooling::extra_args;
 pub use tooling::is_headless;
 pub use tooling::run;

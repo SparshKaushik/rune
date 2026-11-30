@@ -138,7 +138,10 @@ impl<S: 'static> Host<S> {
             let window = &w.window;
             // Read before the resize request, which may apply at once.
             let geometry = (window.current_monitor(), window.outer_position(), window.outer_size(), window.inner_size());
-            if let Some((width, height)) = request.size {
+            // The app sizes its content; a client frame's margin goes around it.
+            let [ml, mt, mr, mb] = crate::tooling::client_frame_margin();
+            let grown = request.size.map(|(width, height)| (width + ml + mr, height + mt + mb));
+            if let Some((width, height)) = grown {
                 self.frame_jump = Some((width, height));
                 let _ = window.request_inner_size(LogicalSize::new(width, height));
                 #[cfg(target_os = "windows")]
@@ -148,7 +151,7 @@ impl<S: 'static> Host<S> {
             if self.wayland { return; }
             let (Some(monitor), Ok(position), outer, inner) = geometry else { return };
             let scale = window.scale_factor() as f32;
-            let size = request.size.map(|(width, height)| (
+            let size = grown.map(|(width, height)| (
                 width * scale + outer.width.saturating_sub(inner.width) as f32,
                 height * scale + outer.height.saturating_sub(inner.height) as f32,
             ));

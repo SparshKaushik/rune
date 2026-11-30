@@ -31,6 +31,8 @@ pub(super) struct Native {
 #[derive(Default)]
 pub(super) struct Native {
     pub(super) activator: Option<crate::platform::activation::Activator>,
+    /// A `Chrome::client_frame` margin, on X11 under a compositing manager.
+    pub(super) frame: Option<crate::platform::x11::client_frame::Frame>,
 }
 
 #[cfg(target_os = "windows")]
