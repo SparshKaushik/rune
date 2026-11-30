@@ -302,6 +302,16 @@ impl RuntimeCore {
         self.span_boxes(n, rect, z, spec.cold.links.iter().map(|l| (l.start, l.end)))
     }
 
+    /// Node `i`'s pill chips that have a tooltip (`El::pill_help`): each pill's index and its line
+    /// boxes in window points (x0, y0, x1, y1), for border box `rect`.
+    pub(crate) fn pill_help_boxes(&self, i: usize, rect: [f32; 4]) -> Vec<(usize, [f32; 4])> {
+        let n = &self.tree.nodes[i];
+        let Some(spec) = n.text.as_deref() else { return Vec::new() };
+        let z = self.paint.drawn_scale.get(i).copied().unwrap_or(1.0);
+        let helped = spec.cold.pills.iter().enumerate().filter(|(k, _)| spec.cold.pill_help.get(*k).is_some_and(Option::is_some));
+        self.span_boxes_indexed(n, rect, z, helped.map(|(k, p)| (k, p.start, p.end)))
+    }
+
     /// Each inline icon of node `i` that has a name or a tooltip (`InlineIcon::label`,
     /// `InlineIcon::help`): its pill's index and the icon's own square in window points
     /// (x0, y0, x1, y1), for border box `rect`.

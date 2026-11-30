@@ -202,6 +202,8 @@ pub(crate) struct TextCold {
     pub(crate) soft_breaks: Vec<u32>,
     /// [`Mark::Pill`](crate::Mark::Pill) chips in `content`, sorted.
     pub(crate) pills: Vec<crate::text::PillChip>,
+    /// [`El::pill_help`] for each of `pills`, by index; empty when no pill has one.
+    pub(crate) pill_help: Vec<Option<String>>,
     /// See [`El::isolate`](crate::El::isolate): byte ranges of `content` still to mark, sorted.
     pub(crate) isolates: Vec<(u32, u32, crate::Direction)>,
     /// See [`El::pill_colors`](crate::El::pill_colors).
@@ -242,6 +244,7 @@ impl Empty for TextCold {
         blocks: Vec::new(),
         soft_breaks: Vec::new(),
         pills: Vec::new(),
+        pill_help: Vec::new(),
         isolates: Vec::new(),
         pill_colors: None,
         rich_style: None,

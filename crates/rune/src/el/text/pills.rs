@@ -96,6 +96,17 @@ impl El {
         self
     }
 
+    /// A tooltip for each [`Mark::Pill`](crate::Mark::Pill) chip in a [`text_input`] by the pill's
+    /// id (`None`: no tooltip), shown after the hover delay while the pointer rests on the chip,
+    /// as [`Link::help`](crate::Link::help) is for a link.
+    pub fn pill_help(mut self, help: impl Fn(&str) -> Option<String> + 'static) -> Self {
+        if let Some(inp) = self.cold.get_mut_if_some().and_then(|c| c.input.as_deref_mut()) {
+            inp.pill_help = Some(Rc::new(help));
+            self.sync_input_pills();
+        }
+        self
+    }
+
     /// Secondary press (right-click or macOS control-click) on a [`Mark::Pill`](crate::Mark::Pill)
     /// inside this [`text_input`]. Called with the pill's id and the press point
     /// in window points; return `true` to handle it (opening a pill-specific menu) or `false` to
@@ -135,6 +146,15 @@ impl El {
     }
     pub(in crate::el) fn sync_input_pills(&mut self) {
         let (Some(inp), Some(t)) = (&self.cold.input, &mut self.text) else { return };
+        let help: Vec<Option<String>> = match &inp.pill_help {
+            Some(f) if !inp.edit.is_plain() => inp.edit.display_pills().into_iter().map(|(_, _, id)| f(id).filter(|h| !h.is_empty())).collect(),
+            _ => Vec::new(),
+        };
+        // Written only when a pill has help or had it, so a plain field never allocates `cold`.
+        let help = if help.iter().all(Option::is_none) { Vec::new() } else { help };
+        if !help.is_empty() || !t.cold.pill_help.is_empty() {
+            t.cold.pill_help = help;
+        }
         if inp.edit.is_plain() {
             t.cold.pills.clear();
             return;

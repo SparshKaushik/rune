@@ -45,6 +45,8 @@ struct Target {
 /// A help hit's or target's `link` from here on names an inline icon of the text, by its
 /// pill's index, not one of its links.
 pub(in crate::runtime) const ICON_HELP: usize = 1 << 24;
+/// From here below [`ICON_HELP`]: a text field's pill with [`El::pill_help`](crate::El::pill_help), by pill index.
+pub(in crate::runtime) const PILL_HELP: usize = 1 << 23;
 
 /// How far (window points) the pointer may wander while resting on a help element before the
 /// tooltip wait timer starts over: absorbs sensor micro-jitter without missing slow drift.
@@ -368,10 +370,21 @@ impl RuntimeCore {
         }
     }
 
-    /// The help text of node `i`, or of its link or inline icon `link`.
+    /// During `build`: the chip boxes of node `i`'s pills that have [`El::pill_help`](crate::El::pill_help),
+    /// for border box `rect` and clipped to `clip` (points, x0 y0 x1 y1), after the first `seq` hits.
+    pub(in crate::runtime) fn push_pill_help_hits(&mut self, i: usize, rect: [f32; 4], clip: [f32; 4], seq: usize) {
+        let id = self.tree.nodes[i].id;
+        for (k, r) in self.pill_help_boxes(i, rect) {
+            let c = [r[0].max(clip[0]), r[1].max(clip[1]), r[2].min(clip[2]), r[3].min(clip[3])];
+            self.hit.push_help_hit(id, c, seq, Some(PILL_HELP + k));
+        }
+    }
+
+    /// The help text of node `i`, or of its link, pill or inline icon `link`.
     fn help_text(&self, i: usize, link: Option<usize>) -> Option<&String> {
         match link {
             Some(k) if k >= ICON_HELP => self.tree.nodes[i].text.as_ref()?.cold.pills.get(k - ICON_HELP)?.bare.as_deref()?.help.as_ref(),
+            Some(k) if k >= PILL_HELP => self.tree.nodes[i].text.as_ref()?.cold.pill_help.get(k - PILL_HELP)?.as_ref(),
             Some(k) => self.tree.nodes[i].text.as_ref()?.cold.links.get(k)?.help.as_ref(),
             None => self.tree.nodes[i].help.as_ref(),
         }
@@ -532,6 +545,8 @@ impl RuntimeCore {
                 let anchor = link.and_then(|k| {
                     let boxes = if k >= ICON_HELP {
                         self.inline_icon_boxes(i, e).into_iter().filter(|(j, _)| *j == k - ICON_HELP).collect()
+                    } else if k >= PILL_HELP {
+                        self.pill_help_boxes(i, e).into_iter().filter(|(j, _)| *j == k - PILL_HELP).collect()
                     } else {
                         self.link_boxes_for(i, k, e)
                     };

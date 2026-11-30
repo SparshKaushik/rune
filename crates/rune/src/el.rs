@@ -202,6 +202,8 @@ pub(crate) type PillImageFn = Rc<dyn Fn(&str) -> Option<crate::Pixels>>;
 pub(crate) type PillInlineImageFn = Rc<dyn Fn(&str) -> Option<InlineImage>>;
 /// A pill's look by its id; see [`El::pill_style`].
 pub(crate) type PillStyleFn = Rc<dyn Fn(&str) -> PillStyle>;
+/// A pill's tooltip by its id; see [`El::pill_help`].
+pub(crate) type PillHelpFn = Rc<dyn Fn(&str) -> Option<String>>;
 /// A pill's plain-text copy payload by its id; see [`El::pill_copy_text`].
 pub(crate) type PillCopyTextFn = Rc<dyn Fn(&str) -> Option<String>>;
 pub(crate) type PillPressFn = Rc<dyn Fn(crate::states::States<'_>, &str, PointerPress, &mut Tx) -> bool>;
