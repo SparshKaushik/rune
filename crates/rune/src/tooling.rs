@@ -45,9 +45,6 @@ pub struct AppSpec<S: 'static> {
     /// (`Tx::focused` tells which); true consumes the key. The rune README's "Key routing"
     /// lists the whole order.
     pub on_key: Option<fn(&mut S, &KeyEvent, &mut Tx) -> bool>,
-    /// Every wheel and trackpad scroll, before the elements under the pointer hear it; it
-    /// can't take the scroll (a back/forward swipe watches the deltas as they pass).
-    pub on_wheel: Option<fn(&mut S, &crate::WheelWatch, &mut Tx)>,
 }
 
 impl<S: 'static> AppSpec<S> {
@@ -66,7 +63,6 @@ impl<S: 'static> AppSpec<S> {
             setup: None,
             poll: None,
             on_key: None,
-            on_wheel: None,
         }
     }
 }
@@ -216,8 +212,6 @@ pub(crate) fn runtime_for_configured<S: 'static>(
     let mut rt = Runtime::with_text(state, spec.view, size, env, text);
     rt.poll = spec.poll;
     rt.on_key = spec.on_key;
-    rt.hooks.on_wheel = spec.on_wheel;
-    rt.core_mut().scroll.app_watches_wheel = spec.on_wheel.is_some();
     rt.motion.enable_motion_needs_cause();
     rt.host.window_title.start(spec.title);
     // The capture presets (`RUNE_CONTRAST`, `RUNE_INCREASE_CONTRAST`,

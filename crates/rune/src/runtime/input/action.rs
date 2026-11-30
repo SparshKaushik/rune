@@ -59,7 +59,7 @@ pub(in crate::runtime) enum Action {
     /// innermost first, with the gesture's own axis policy: whether the platform reported its
     /// phases (`runtime/input/gesture.rs`).
     Wheel { gesture: crate::machine::Attempt, chain: Option<Vec<String>>, ev: crate::WheelEvent, phased: bool },
-    /// `AppSpec::on_wheel` watching a wheel event ahead of the elements under the pointer.
+    /// `App::on_wheel` watching a wheel event ahead of the elements under the pointer.
     AppWheel(crate::WheelWatch),
     /// A non-modal scrim's `El::wheel_dismiss_below` dismissal on an outside wheel.
     ScrimWheelDismiss(String),

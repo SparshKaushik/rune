@@ -94,7 +94,7 @@ impl RuntimeCore {
         if ev.phase == GesturePhase::Ended { self.wheel_ended(); }
     }
 
-    /// What `AppSpec::on_wheel` hears of `ev`, from the tree under the pointer now.
+    /// What `App::on_wheel` hears of `ev`, from the tree under the pointer now.
     fn wheel_watch(&self, ev: WheelEvent) -> crate::WheelWatch {
         let scrolls_x = self.scroll_at_axis(ev.x, ev.y, true).is_some();
         let nodes = &self.tree.nodes;

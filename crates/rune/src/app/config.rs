@@ -41,6 +41,7 @@ pub(crate) fn normalize_wheel_line(points: f32) -> Option<f32> {
 pub(crate) struct RuntimeConfig<S: 'static> {
     pub(crate) on_focus: Option<fn(&mut S, bool, &mut Tx)>,
     pub(crate) on_mods: Option<fn(&mut S, crate::Mods, &mut Tx)>,
+    pub(crate) on_wheel: Option<fn(&mut S, &crate::WheelWatch, &mut Tx)>,
     pub(crate) on_visibility: Option<fn(&mut S, bool, &mut Tx)>,
     pub(crate) on_ime: Option<fn(&mut S, &crate::Ime, &mut Tx) -> bool>,
     pub(crate) on_field_menu: Option<fn(&mut S, crate::FieldMenuRequest, &mut Tx)>,
@@ -78,6 +79,7 @@ impl<S: 'static> Clone for RuntimeConfig<S> {
         Self {
             on_focus: self.on_focus,
             on_mods: self.on_mods,
+            on_wheel: self.on_wheel,
             on_visibility: self.on_visibility,
             on_ime: self.on_ime,
             on_field_menu: self.on_field_menu,
@@ -103,6 +105,7 @@ impl<S: 'static> Default for RuntimeConfig<S> {
         Self {
             on_focus: None,
             on_mods: None,
+            on_wheel: None,
             on_visibility: None,
             on_ime: None,
             on_field_menu: None,
@@ -174,6 +177,7 @@ impl<S: 'static> Runtime<S> {
         let RuntimeConfig {
             on_focus,
             on_mods,
+            on_wheel,
             on_visibility,
             on_ime,
             on_field_menu,
@@ -194,6 +198,8 @@ impl<S: 'static> Runtime<S> {
         self.core_mut().set_reveal_fps(reveal_fps);
         self.hooks.on_focus = on_focus;
         self.hooks.on_mods = on_mods;
+        self.hooks.on_wheel = on_wheel;
+        self.core_mut().scroll.app_watches_wheel = on_wheel.is_some();
         self.hooks.on_visibility = on_visibility;
         self.hooks.on_ime = on_ime;
         self.hooks.on_field_menu = on_field_menu;

@@ -71,6 +71,15 @@ impl<S: 'static> App<S> {
         self
     }
 
+    /// Hears every wheel and trackpad scroll before the elements under the pointer do, with
+    /// whether a horizontal scroller with room sits there and whether the pointer is in a dialog
+    /// ([`crate::WheelWatch`]). It can't take the scroll: a back/forward swipe watches the deltas
+    /// as they pass.
+    pub fn on_wheel(mut self, f: fn(&mut S, &crate::WheelWatch, &mut Tx)) -> Self {
+        self.runtime.on_wheel = Some(f);
+        self
+    }
+
     /// Hears the window go off screen (minimised, hidden, or covered whole by other windows
     /// where the system says so) and come back, with whether it shows now, as a web page's
     /// `visibilitychange` hears `document.hidden` change: for work that should wait while no
