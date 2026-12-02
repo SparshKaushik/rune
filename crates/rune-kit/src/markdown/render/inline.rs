@@ -233,9 +233,21 @@ impl Renderer {
         #[cfg(feature = "math")]
         {
             let mut e = e;
+            // A formula inside a link takes the link's ink, as the link's other text does.
+            let links: Vec<(usize, usize, Option<Color>)> = if inl.links.is_empty() || !inl.spans.iter().any(|s| s.2 == Style::Math) {
+                Vec::new()
+            } else {
+                let code_ranges = self.code_link_ranges(inl);
+                inl.spans
+                    .iter()
+                    .filter(|s| matches!(s.2, Style::Link))
+                    .map(|&(a, b, _)| (a, b, self.link_span_in(a, b, inl, &code_ranges).color))
+                    .collect()
+            };
             for &(a, b, st) in &inl.spans {
                 let Some(raw) = (st == Style::Math).then(|| inl.text.get(a..b)).flatten() else { continue };
                 let size = font.size * INLINE_MATH_SIZE;
+                let ink = links.iter().find(|l| l.0 <= a && b <= l.1).and_then(|l| l.2).unwrap_or(ink);
                 if let crate::math::MathStatus::Ready(r) = crate::math::poll_inline(raw, size, ink, self.s.math_scale) {
                     let m = r.margin_pt;
                     let image = rune::InlineImage::new(r.pixels, r.width_pt - 2.0 * m, r.baseline_pt - m, r.height_pt - r.baseline_pt - m);
