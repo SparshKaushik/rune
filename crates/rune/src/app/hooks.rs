@@ -75,6 +75,9 @@ impl<S: 'static> App<S> {
     /// whether a horizontal scroller with room sits there and whether the pointer is in a dialog
     /// ([`crate::WheelWatch`]). It can't take the scroll: a back/forward swipe watches the deltas
     /// as they pass.
+    ///
+    /// A call that changed nothing the view reads should say [`Tx::live_only`]: otherwise every
+    /// scroll re-runs `view` and a [`crate::El::virtual_rows`] list can't remount alone.
     pub fn on_wheel(mut self, f: fn(&mut S, &crate::WheelWatch, &mut Tx)) -> Self {
         self.runtime.on_wheel = Some(f);
         self
