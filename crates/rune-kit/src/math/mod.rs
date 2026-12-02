@@ -404,11 +404,13 @@ pub(crate) fn view(
     if wide_fade > 0.0 {
         scroller = scroller.scroll_edge_fade(wide_fade);
     }
+    // Full-width content in a sideways scroller is at least the viewport's width, so a formula
+    // that fits still centers when the column's width isn't known up front.
     col()
         .dir(Direction::Ltr)
         .w_full()
         .py(DISPLAY_PAD_Y)
-        .child(scroller.child(img))
+        .child(scroller.child(col().w_full().center().child(img)))
 }
 
 /// Synchronous host-sandbox helper for external proof/fuzz harnesses (never called from the UI).
